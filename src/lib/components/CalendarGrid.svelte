@@ -39,10 +39,10 @@
   buildCalendar();
 </script>
 
-<div class="max-w-4xl mx-auto mt-6">
+<div class="max-w-7xl m-auto">
   <h1>{DateTime.now().monthLong} {DateTime.now().year}</h1>
   <!-- Weekday headers -->
-  <div class="grid grid-cols-7 text-center font-semibold border-b border-gray-300 pb-2 mb-2">
+  <div class="grid grid-cols-7 text-center font-semibold pb-2 mb-2">
     <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
     <div>Thu</div><div>Fri</div><div>Sat</div>
   </div>
@@ -52,7 +52,7 @@
     {#each weeks as week}
       {#each week as day}
         <div
-          class="border border-gray-200 h-24 p-1 flex flex-col justify-start bg-white hover:bg-gray-50 cursor-pointer"
+          class="border border-gray-200 h-24 p-1 flex flex-col justify-start bg-white hover:bg-gray-50"
         >
           {#if day.date}
             <div class={`text-sm font-medium ${day.date.toISODate() === today ? 'text-blue-600' : 'text-gray-700'}`}>
