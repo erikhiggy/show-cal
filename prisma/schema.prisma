@@ -1,11 +1,59 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client"
-  output   = "../../generated/prisma"
+  output   = "../src/lib/generated/prisma" 
 }
 
 datasource db {
   provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  timezone  String
+  createdAt DateTime @default(now())
+
+  subscriptions Subscription[]
+}
+
+model Show {
+  id        String   @id @default(cuid())
+  tvmazeId  Int      @unique
+  name      String
+  status    String
+  network   String?
+  platform  String?
+  imageUrl  String?
+  updatedAt DateTime @updatedAt
+
+  subscriptions Subscription[]
+  episodes      Episode[]
+}
+
+model Subscription {
+  id              String   @id @default(cuid())
+  userId          String
+  showId          String
+  includeSpecials Boolean  @default(false)
+  releaseView     String   @default("episodes")
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  show Show @relation(fields: [showId], references: [id])
+
+  @@unique([userId, showId])
+}
+
+model Episode {
+  id        String   @id @default(cuid())
+  tvmazeId  Int      @unique
+  showId    String
+  season    Int
+  number    Int
+  title     String
+  airDate   String
+  airTime   String?
+  isSpecial Boolean
+
+  show Show @relation(fields: [showId], references: [id])
 }

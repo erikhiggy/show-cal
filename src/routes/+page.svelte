@@ -1,2 +1,8 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+  import CalendarGrid from '$lib/components/CalendarGrid.svelte';
+  export let data; // comes from +page.server.ts
+</script>
+
+<CalendarGrid
+  eventsByDate={data.eventsByDate}
+/>
