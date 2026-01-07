@@ -1,35 +1,34 @@
 import { prisma } from '$lib/server/db';
-import { episodesToCalendarEvents } from '$lib/utils';
-import type { CalendarEvent } from '$lib/types';
+import { DateTime } from 'luxon';
 
-export async function load() {
-  // 1️⃣ Load user and subscriptions
-  const user = await prisma.user.findUnique({
-    where: { id: 'test-user' },
-    include: {
-      subscriptions: {
-        include: {
-          show: {
-            include: { episodes: true },
-          },
-        },
-      },
+export async function load({ url }) {
+  const monthParam = url.searchParams.get('month');
+
+  // Default to current month if none provided
+  const month = monthParam
+    ? DateTime.fromISO(monthParam)
+    : DateTime.now().startOf('month');
+
+  const start = month.startOf('month').toISODate() ?? '2026-01-01';
+  const end = month.endOf('month').toISODate() ?? '2026-01-01';
+
+  const episodes = await prisma.episode.findMany({
+    where: {
+      airDate: {
+        gte: start,
+        lte: end
+      }
     },
+    include: { show: true }
   });
 
-  if (!user) return { eventsByDate: {} };
-
-  let eventsByDate: Record<string, CalendarEvent[]> = {};
-
-  // 2️⃣ Flatten episodes from all subscribed shows
-  for (const sub of user.subscriptions) {
-    const show = sub.show;
-    eventsByDate = episodesToCalendarEvents(show.name, show.episodes)
-  }
-
   return {
-    currentMonth: new Date().toISOString().slice(0, 7), // YYYY-MM
-    eventsByDate,
-    subscribedShows: user.subscriptions.map((s) => s.show),
+    month: month.toISODate(), // keep page + calendar in sync
+    events: episodes.map((ep) => ({
+      date: ep.airDate!, // safe due to filter
+      label: ep.title,
+      showId: ep.showId,
+      showName: ep.show.name
+    }))
   };
 }

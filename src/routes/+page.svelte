@@ -1,8 +1,11 @@
 <script lang="ts">
   import CalendarGrid from '$lib/components/CalendarGrid.svelte';
-  export let data;
+  import ShowSearch from '$lib/components/ShowSearch.svelte';
+	import type { PageProps } from './$types';
+  const { data }: PageProps = $props();
 </script>
 
-<CalendarGrid
-  eventsByDate={data.eventsByDate}
-/>
+<div class="max-w-7xl m-auto mt-4">
+  <ShowSearch />
+  <CalendarGrid events={data.events} />
+</div>
