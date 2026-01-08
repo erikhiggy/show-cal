@@ -8,7 +8,6 @@
     events: CalendarEvent[];
   }>();
 
-  /* State */
   const today = DateTime.now().toISODate();
 
   let currentMonth = $state(
@@ -19,7 +18,6 @@
   const nextMonth = currentMonth.plus({ months: offset });
   currentMonth = nextMonth;
 
-  // Push new URL so server sees it
   goto(`?month=${nextMonth.toISODate()}`, { replaceState: true });
 }
 
@@ -114,11 +112,11 @@
           </div>
 
           <div class="flex flex-col mt-1 overflow-hidden flex-1">
-            {#each day.events as event (event.showId + event.label)}
+            {#each day.events as event}
               <span
                 class="bg-blue-100 text-blue-800 text-xs rounded px-1 py-0.5 mb-0.5 truncate"
               >
-                {event.label} – {event.showName}
+                {event.label} - {event.showName}
               </span>
             {/each}
           </div>

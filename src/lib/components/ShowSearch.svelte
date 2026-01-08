@@ -1,20 +1,26 @@
 <script lang="ts">
-  import { invalidate } from '$app/navigation';
+  import { invalidateAll } from '$app/navigation';
+
+  const { subscribedTvmazeIds = [] } = $props<{
+    subscribedTvmazeIds?: number[]
+  }>();
+
+
+  const subscribedSet = $derived.by(() => new Set<number>(subscribedTvmazeIds));
 
   let query = $state('');
+  let timeout: NodeJS.Timeout | undefined = $state();
   let results = $state<any[]>([]);
   let loading = $state(false);
   let error = $state<string | null>(null);
 
-  async function search() {
+  async function search(query: string) {
     error = null;
 
     if (query.trim().length < 2) {
-      results = [];
+      reset()
       return;
     }
-
-    loading = true;
 
     try {
       const res = await fetch(
@@ -37,8 +43,13 @@
     tvmazeId: number;
     name: string;
     status: string;
+    network: string;
   }) {
     error = null;
+
+    if (subscribedSet.has(show.tvmazeId)) {
+      return;
+    }
 
     try {
       const res = await fetch('/api/subscribe', {
@@ -47,7 +58,8 @@
         body: JSON.stringify({
           tvmazeId: show.tvmazeId,
           name: show.name,
-          status: show.status
+          status: show.status,
+          network: show.network,
         })
       });
 
@@ -55,15 +67,24 @@
         throw new Error('Subscribe failed');
       }
 
-      // 🔥 Re-run +page.server.ts load()
-      await invalidate('load');
+      await invalidateAll();
 
-      // Reset UI
       query = '';
-      results = [];
+      reset();
     } catch (e) {
       error = 'Failed to subscribe to show';
     }
+  }
+
+  const reset = () => {
+    results = [];
+    loading = false;
+  }
+
+  const handleSearch = () => {
+    loading = true;
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => search(query), 500);
   }
 </script>
 
@@ -72,7 +93,7 @@
     class="w-full rounded border px-3 py-2"
     placeholder="Search shows..."
     bind:value={query}
-    oninput={search}
+    oninput={handleSearch}
   />
 
   {#if loading}
@@ -85,6 +106,8 @@
 
   <ul class="mt-3 space-y-2">
     {#each results as show (show.tvmazeId)}
+      {@const isSubscribed = subscribedSet.has(show.tvmazeId)}
+
       <li class="flex items-center justify-between rounded border p-3">
         <div class="min-w-0">
           <div class="truncate font-medium">{show.name}</div>
@@ -94,10 +117,12 @@
         </div>
 
         <button
-          class="ml-4 rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+          class="ml-4 rounded px-3 py-1 text-white disabled:opacity-50
+                 {isSubscribed ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}"
+          disabled={isSubscribed}
           onclick={() => subscribe(show)}
         >
-          Subscribe
+          {isSubscribed ? 'Subscribed' : 'Subscribe'}
         </button>
       </li>
     {/each}
