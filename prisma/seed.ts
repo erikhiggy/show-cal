@@ -1,7 +1,7 @@
 import { PrismaClient } from '../src/lib/generated/prisma/client.ts';
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-const adapter = new PrismaBetterSqlite3({
+const adapter = new PrismaPg({
   url: process.env.DATABASE_URL,
 });
 
