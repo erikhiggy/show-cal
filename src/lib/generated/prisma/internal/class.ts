@@ -19,8 +19,8 @@ const config: runtime.GetPrismaClientConfig = {
   "previewFeatures": [],
   "clientVersion": "7.2.0",
   "engineVersion": "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3",
-  "activeProvider": "sqlite",
-  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/lib/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n}\n\nmodel User {\n  id        String   @id @default(cuid())\n  name      String\n  timezone  String\n  createdAt DateTime @default(now())\n\n  subscriptions Subscription[]\n}\n\nmodel Show {\n  id        String   @id @default(cuid())\n  tvmazeId  Int      @unique\n  name      String\n  status    String\n  network   String?\n  platform  String?\n  imageUrl  String?\n  updatedAt DateTime @updatedAt\n\n  subscriptions Subscription[]\n  episodes      Episode[]\n}\n\nmodel Subscription {\n  id              String   @id @default(cuid())\n  userId          String\n  showId          String\n  includeSpecials Boolean  @default(false)\n  releaseView     String   @default(\"episodes\")\n  createdAt       DateTime @default(now())\n\n  user User @relation(fields: [userId], references: [id])\n  show Show @relation(fields: [showId], references: [id])\n\n  @@unique([userId, showId])\n}\n\nmodel Episode {\n  id        String  @id @default(cuid())\n  tvmazeId  Int     @unique\n  showId    String\n  season    Int\n  number    Int\n  title     String\n  airDate   String\n  airTime   String?\n  isSpecial Boolean\n\n  show Show @relation(fields: [showId], references: [id])\n}\n",
+  "activeProvider": "postgresql",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/lib/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel User {\n  id        String   @id @default(cuid())\n  name      String\n  timezone  String\n  createdAt DateTime @default(now())\n\n  subscriptions Subscription[]\n}\n\nmodel Show {\n  id        String   @id @default(cuid())\n  tvmazeId  Int      @unique\n  name      String\n  status    String\n  network   String?\n  platform  String?\n  imageUrl  String?\n  updatedAt DateTime @updatedAt\n\n  subscriptions Subscription[]\n  episodes      Episode[]\n}\n\nmodel Subscription {\n  id              String   @id @default(cuid())\n  userId          String\n  showId          String\n  includeSpecials Boolean  @default(false)\n  releaseView     String   @default(\"episodes\")\n  createdAt       DateTime @default(now())\n\n  user User @relation(fields: [userId], references: [id])\n  show Show @relation(fields: [showId], references: [id])\n\n  @@unique([userId, showId])\n}\n\nmodel Episode {\n  id        String  @id @default(cuid())\n  tvmazeId  Int     @unique\n  showId    String\n  season    Int\n  number    Int\n  title     String\n  airDate   String\n  airTime   String?\n  isSpecial Boolean\n\n  show Show @relation(fields: [showId], references: [id])\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -37,10 +37,10 @@ async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Modul
 }
 
 config.compilerWasm = {
-  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_bg.sqlite.mjs"),
+  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_bg.postgresql.mjs"),
 
   getQueryCompilerWasmModule: async () => {
-    const { wasm } = await import("@prisma/client/runtime/query_compiler_bg.sqlite.wasm-base64.mjs")
+    const { wasm } = await import("@prisma/client/runtime/query_compiler_bg.postgresql.wasm-base64.mjs")
     return await decodeBase64AsWasm(wasm)
   }
 }

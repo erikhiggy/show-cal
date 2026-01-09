@@ -1375,6 +1375,7 @@ export type ShowCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data used to create many Shows.
    */
   data: Prisma.ShowCreateManyInput | Prisma.ShowCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1393,6 +1394,7 @@ export type ShowCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many Shows.
    */
   data: Prisma.ShowCreateManyInput | Prisma.ShowCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**

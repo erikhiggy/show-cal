@@ -458,6 +458,7 @@ export type SubscriptionCreateOrConnectWithoutUserInput = {
 
 export type SubscriptionCreateManyUserInputEnvelope = {
   data: Prisma.SubscriptionCreateManyUserInput | Prisma.SubscriptionCreateManyUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type SubscriptionUpsertWithWhereUniqueWithoutUserInput = {
@@ -511,6 +512,7 @@ export type SubscriptionCreateOrConnectWithoutShowInput = {
 
 export type SubscriptionCreateManyShowInputEnvelope = {
   data: Prisma.SubscriptionCreateManyShowInput | Prisma.SubscriptionCreateManyShowInput[]
+  skipDuplicates?: boolean
 }
 
 export type SubscriptionUpsertWithWhereUniqueWithoutShowInput = {
@@ -1324,6 +1326,7 @@ export type SubscriptionCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * The data used to create many Subscriptions.
    */
   data: Prisma.SubscriptionCreateManyInput | Prisma.SubscriptionCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1342,6 +1345,7 @@ export type SubscriptionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many Subscriptions.
    */
   data: Prisma.SubscriptionCreateManyInput | Prisma.SubscriptionCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -532,6 +532,7 @@ export type EpisodeCreateOrConnectWithoutShowInput = {
 
 export type EpisodeCreateManyShowInputEnvelope = {
   data: Prisma.EpisodeCreateManyShowInput | Prisma.EpisodeCreateManyShowInput[]
+  skipDuplicates?: boolean
 }
 
 export type EpisodeUpsertWithWhereUniqueWithoutShowInput = {
@@ -1350,6 +1351,7 @@ export type EpisodeCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Episodes.
    */
   data: Prisma.EpisodeCreateManyInput | Prisma.EpisodeCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1368,6 +1370,7 @@ export type EpisodeCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Episodes.
    */
   data: Prisma.EpisodeCreateManyInput | Prisma.EpisodeCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
