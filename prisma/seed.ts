@@ -1,10 +1,14 @@
-import { PrismaClient } from '../src/lib/generated/prisma/client.ts';
+import "dotenv/config";
+
+import { PrismaClient } from '../src/lib/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-const adapter = new PrismaPg({
-  url: process.env.DATABASE_URL,
-});
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL is not set. Add it to .env.local or export it in your shell.');
+}
 
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
@@ -16,9 +20,11 @@ async function main() {
     create: {
       id: 'linds',
       name: 'Lindsey Higginbotham',
-      timezone: 'America/New_York',
-    },
+      timezone: 'America/New_York'
+    }
   });
+
+  console.log('Seed complete ✅');
 }
 
 main()
