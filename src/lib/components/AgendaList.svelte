@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { DateTime } from 'luxon';
+	import { Button, Card, Listgroup, ListgroupItem } from 'flowbite-svelte';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
 
 	type AgendaEvent = {
@@ -46,7 +47,38 @@
 		<p class="text-sm text-gray-500">No episodes in the next 14 days.</p>
 	{:else}
 		{#each grouped as [date, items] (date)}
-			<section class="rounded border bg-white">
+			<Listgroup>
+				<button
+					class="w-full text-left flex flex-row items-center justify-between px-3 py-2"
+					onclick={() => openDay(date, items)}
+				>
+					<p>{DateTime.fromISO(date).toFormat('ccc, LLL d')}</p>
+					<div class="flex items-center gap-2">
+						{#if date === today}
+							<span class="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700"
+								>Today</span
+							>
+						{/if}
+						<span class="text-xs text-gray-500"
+							>{items.length} item{items.length === 1 ? '' : 's'}</span
+						>
+					</div>
+				</button>
+				{#each items.slice(0, 2) as e (e.showId + e.label)}
+					<ListgroupItem class="px-3 py-2">
+						<div class="min-w-0">
+							<p>{e.showName}</p>
+							<p>
+								{#if e.season != null && e.number != null}
+									S{e.season}E{e.number} •
+								{/if}
+								{e.label}
+							</p>
+						</div>
+					</ListgroupItem>
+				{/each}
+			</Listgroup>
+			<!-- <section class="rounded border bg-white">
 				<button
 					class="w-full text-left flex items-center justify-between border-b px-3 py-2"
 					onclick={() => openDay(date, items)}
@@ -66,7 +98,6 @@
 					</div>
 				</button>
 
-				<!-- preview rows (tap anywhere in section header to open full sheet) -->
 				<ul class="divide-y">
 					{#each items.slice(0, 2) as e (e.showId + e.label)}
 						<li class="px-3 py-2">
@@ -88,7 +119,7 @@
 						</li>
 					{/if}
 				</ul>
-			</section>
+			</section> -->
 		{/each}
 	{/if}
 </div>
