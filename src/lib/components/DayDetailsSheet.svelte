@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { DateTime } from 'luxon';
-	import BottomSheet from '$lib/components/BottomSheet.svelte';
+	import { Drawer, Listgroup, ListgroupItem, type DrawerProps } from 'flowbite-svelte';
 
 	type CalendarEvent = {
 		date: string; // YYYY-MM-DD
@@ -11,41 +10,36 @@
 		number?: number;
 	};
 
-	const { open, date, events, onClose } = $props<{
-		open: boolean;
+	interface DayDetailsSheetProps extends DrawerProps {
 		date: string | null;
 		events: CalendarEvent[];
-		onClose: () => void;
-	}>();
+	}
 
-	const title = $derived.by(() => {
-		if (!date) return '';
-		return DateTime.fromISO(date).toFormat('cccc, LLL d');
-	});
+	let { open = $bindable(false), date, events }: DayDetailsSheetProps = $props();
 </script>
 
-<BottomSheet {open} {title} {onClose}>
-	{#if !date}
-		<p class="text-sm text-gray-500">No day selected.</p>
-	{:else if events.length === 0}
-		<p class="text-sm text-gray-500">No episodes on this day.</p>
-	{:else}
-		<ul class="divide-y rounded border">
-			{#each events as e (e.showId + e.label)}
-				<li class="p-3">
-					<div class="flex items-start justify-between gap-3">
-						<div class="min-w-0">
-							<div class="truncate text-sm font-semibold">{e.showName}</div>
-							<div class="truncate text-sm text-gray-700">
-								{#if e.season != null && e.number != null}
-									<span class="text-gray-500">S{e.season}E{e.number} • </span>
-								{/if}
-								{e.label}
-							</div>
+<Drawer placement="bottom" bind:open transitionParams={{ duration: 100 }}>
+	<div>
+		<h1 class="mb-4">Episodes</h1>
+		{#if !date}
+			<p class="text-sm text-gray-500">No day selected.</p>
+		{:else if events.length === 0}
+			<p class="text-sm text-gray-500">No episodes on this day.</p>
+		{:else}
+			<Listgroup>
+				{#each events as e (e.showId + e.label)}
+					<ListgroupItem class="flex flex-col items-start gap-1">
+						<div>
+							<p class="truncate text-sm font-semibold">{e.showName}</p>
 						</div>
-					</div>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-</BottomSheet>
+						<div>
+							{#if e.season && e.number}
+								<p class="text-gray-500">S{e.season}E{e.number} • {e.label}</p>
+							{/if}
+						</div>
+					</ListgroupItem>
+				{/each}
+			</Listgroup>
+		{/if}
+	</div>
+</Drawer>
