@@ -86,9 +86,7 @@
 				/>
 			{/if}
 			<Drawer placement="bottom" bind:open={showModal} transitionParams={{ duration: 100 }}>
-				<div class="bg-white w-full h-full flex flex-col p-2 gap-2">
-					<SubscribedShows shows={data.subscribedShows} />
-				</div>
+				<SubscribedShows shows={data.subscribedShows} />
 			</Drawer>
 		</main>
 	</div>

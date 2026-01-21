@@ -8,6 +8,8 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 
 	for (const ep of episodes) {
 		const asDateTime = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd').setZone('America/New_York');
+		console.log('Show airdate: ', asDateTime);
+		console.log('Date today:', today);
 
 		if (asDateTime.day < today.day) {
 			continue;
