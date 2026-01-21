@@ -51,7 +51,7 @@
 					<p>{DateTime.fromISO(date).toFormat('ccc, LLL d')}</p>
 					<div class="flex items-center gap-2">
 						{#if date === today}
-							<span class="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700"
+							<span class="rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700"
 								>Today</span
 							>
 						{/if}
