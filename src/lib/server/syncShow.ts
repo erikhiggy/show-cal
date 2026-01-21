@@ -4,12 +4,10 @@ import { DateTime } from 'luxon';
 
 export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 	const episodes = await getShowEpisodes(tvmazeId);
-	const today = DateTime.now().setZone('America/New_York');
+	const today = DateTime.now();
 
 	for (const ep of episodes) {
-		const airDateFormatted = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd').setZone(
-			'America/New_York'
-		);
+		const airDateFormatted = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd');
 		const airDateStartOfDay = airDateFormatted.startOf('day');
 		const todayStartOfDay = today.startOf('day');
 		console.log({
