@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { DateTime } from 'luxon';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
+	import { Drawer } from 'flowbite-svelte';
 
 	type CalendarEvent = {
 		date: string; // YYYY-MM-DD
@@ -139,9 +140,4 @@
 	</div>
 </div>
 
-<DayDetailsSheet
-	open={sheetOpen}
-	date={selectedDate}
-	events={selectedEvents}
-	onClose={closeSheet}
-/>
+<DayDetailsSheet bind:open={sheetOpen} date={selectedDate} events={selectedEvents} />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { Button, Listgroup, ListgroupItem, Search } from 'flowbite-svelte';
 
 	const { subscribedTvmazeIds = [] } = $props<{
 		subscribedTvmazeIds?: number[];
@@ -86,11 +87,12 @@
 </script>
 
 <div class="mb-6">
-	<input
-		class="w-full rounded border px-3 py-2"
-		placeholder="Search shows..."
+	<Search
+		clearable
+		placeholder="Search shows.."
 		bind:value={query}
 		oninput={handleSearch}
+		clearableOnClick={() => reset()}
 	/>
 
 	{#if loading}
@@ -101,27 +103,22 @@
 		<p class="mt-2 text-sm text-red-600">{error}</p>
 	{/if}
 
-	<ul class="mt-3 space-y-2">
-		{#each results as show (show.tvmazeId)}
-			{@const isSubscribed = subscribedSet.has(show.tvmazeId)}
-
-			<li class="flex items-center justify-between rounded border p-3">
-				<div class="min-w-0">
-					<div class="truncate font-medium">{show.name}</div>
-					<div class="text-sm text-gray-500">
-						{show.network} • {show.status}
+	{#if results.length > 0}
+		<Listgroup active>
+			{#each results as show (show.tvmazeId)}
+				{@const isSubscribed = subscribedSet.has(show.tvmazeId)}
+				<ListgroupItem class="flex items-center justify-between">
+					<div class="min-w-0">
+						<div>{show.name}</div>
+						<div>
+							{show.network} • {show.status}
+						</div>
 					</div>
-				</div>
-
-				<button
-					class="ml-4 rounded px-3 py-1 text-white disabled:opacity-50
-                 {isSubscribed ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}"
-					disabled={isSubscribed}
-					onclick={() => subscribe(show)}
-				>
-					{isSubscribed ? 'Subscribed' : 'Subscribe'}
-				</button>
-			</li>
-		{/each}
-	</ul>
+					<Button disabled={isSubscribed} onclick={() => subscribe(show)}
+						>{isSubscribed ? 'Subscribed' : 'Subscribe'}</Button
+					>
+				</ListgroupItem>
+			{/each}
+		</Listgroup>
+	{/if}
 </div>

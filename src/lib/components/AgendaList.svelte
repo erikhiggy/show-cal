@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { DateTime } from 'luxon';
+	import { Drawer, Listgroup, ListgroupItem } from 'flowbite-svelte';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
 
 	type AgendaEvent = {
-		date: string; // YYYY-MM-DD
+		date: string;
 		label: string;
 		showId: string;
 		showName: string;
@@ -35,10 +36,6 @@
 		selectedEvents = items;
 		sheetOpen = true;
 	}
-
-	function closeSheet() {
-		sheetOpen = false;
-	}
 </script>
 
 <div class="space-y-3">
@@ -46,14 +43,12 @@
 		<p class="text-sm text-gray-500">No episodes in the next 14 days.</p>
 	{:else}
 		{#each grouped as [date, items] (date)}
-			<section class="rounded border bg-white">
+			<Listgroup>
 				<button
-					class="w-full text-left flex items-center justify-between border-b px-3 py-2"
+					class="w-full text-left flex flex-row items-center justify-between px-3 py-2"
 					onclick={() => openDay(date, items)}
 				>
-					<div class="text-sm font-semibold text-gray-800">
-						{DateTime.fromISO(date).toFormat('ccc, LLL d')}
-					</div>
+					<p>{DateTime.fromISO(date).toFormat('ccc, LLL d')}</p>
 					<div class="flex items-center gap-2">
 						{#if date === today}
 							<span class="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700"
@@ -65,37 +60,22 @@
 						>
 					</div>
 				</button>
-
-				<!-- preview rows (tap anywhere in section header to open full sheet) -->
-				<ul class="divide-y">
-					{#each items.slice(0, 2) as e (e.showId + e.label)}
-						<li class="px-3 py-2">
-							<div class="min-w-0">
-								<div class="truncate text-sm font-medium">{e.showName}</div>
-								<div class="truncate text-xs text-gray-600">
-									{#if e.season != null && e.number != null}
-										S{e.season}E{e.number} •
-									{/if}
-									{e.label}
-								</div>
-							</div>
-						</li>
-					{/each}
-
-					{#if items.length > 2}
-						<li class="px-3 py-2 text-sm text-gray-600">
-							+{items.length - 2} more
-						</li>
-					{/if}
-				</ul>
-			</section>
+				{#each items.slice(0, 2) as e (e.showId + e.label)}
+					<ListgroupItem class="px-3 py-2">
+						<div class="min-w-0">
+							<p>{e.showName}</p>
+							<p>
+								{#if e.season != null && e.number != null}
+									S{e.season}E{e.number} •
+								{/if}
+								{e.label}
+							</p>
+						</div>
+					</ListgroupItem>
+				{/each}
+			</Listgroup>
 		{/each}
 	{/if}
 </div>
 
-<DayDetailsSheet
-	open={sheetOpen}
-	date={selectedDate}
-	events={selectedEvents}
-	onClose={closeSheet}
-/>
+<DayDetailsSheet bind:open={sheetOpen} date={selectedDate} events={selectedEvents} />

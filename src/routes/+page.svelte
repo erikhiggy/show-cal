@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { DateTime } from 'luxon';
+	import CircleX from '@lucide/svelte/icons/circle-x';
+	import { ButtonGroup, Button } from 'flowbite-svelte';
 	import { goto } from '$app/navigation';
 
 	import CalendarGrid from '$lib/components/CalendarGrid.svelte';
@@ -11,6 +13,7 @@
 	const { data }: PageProps = $props();
 
 	let view = $state<'agenda' | 'month'>('agenda');
+	let showModal = $state(false);
 
 	// month coming from server, always "YYYY-MM-DD" at start-of-month
 	const monthStart = $derived.by(() => DateTime.fromISO(data.month ?? '').startOf('month'));
@@ -47,25 +50,25 @@
 
 			<!-- Toggle + Month Nav -->
 			<div class="flex flex-wrap items-center gap-2">
-				<button
-					class="rounded px-3 py-2 text-sm font-medium border
-            {view === 'agenda'
-						? 'bg-gray-900 text-white border-gray-900'
-						: 'bg-white text-gray-800'}"
-					onclick={() => (view = 'agenda')}
-				>
-					Next 14 days
-				</button>
+				<ButtonGroup class="w-full md:w-auto" role="group" aria-label="View switch">
+					<Button
+						pill
+						color={view === 'agenda' ? 'primary' : 'alternative'}
+						onclick={() => (view = 'agenda')}
+						class="flex-1 md:flex-none"
+					>
+						Next 14 days
+					</Button>
 
-				<button
-					class="rounded px-3 py-2 text-sm font-medium border
-            {view === 'month'
-						? 'bg-gray-900 text-white border-gray-900'
-						: 'bg-white text-gray-800'}"
-					onclick={() => (view = 'month')}
-				>
-					Month
-				</button>
+					<Button
+						pill
+						color={view === 'month' ? 'primary' : 'alternative'}
+						onclick={() => (view = 'month')}
+						class="flex-1 md:flex-none"
+					>
+						Month
+					</Button>
+				</ButtonGroup>
 
 				{#if view === 'month'}
 					<div class="ml-auto flex items-center gap-2">
@@ -91,8 +94,15 @@
 			{#if view === 'agenda'}
 				<AgendaList events={data.agendaEvents} />
 			{:else}
-				<!-- ✅ Pass server month into CalendarGrid -->
 				<CalendarGrid events={data.monthEvents} month={data.month} />
+			{/if}
+			{#if showModal}
+				<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+					<div class="bg-white w-full h-full flex flex-col p-2">
+						<CircleX class="mb-2" onclick={() => (showModal = false)} />
+						<SubscribedShows shows={data.subscribedShows} />
+					</div>
+				</div>
 			{/if}
 		</main>
 	</div>
