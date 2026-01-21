@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { DateTime } from 'luxon';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
-	import { Drawer } from 'flowbite-svelte';
+	import CalendarNav from './CalendarNav.svelte';
 
 	type CalendarEvent = {
-		date: string; // YYYY-MM-DD
+		date: string;
 		label: string;
 		showId: string;
 		showName: string;
@@ -12,11 +12,20 @@
 		number?: number;
 	};
 
-	const { events, month } = $props<{ events: CalendarEvent[]; month: string | null }>();
+	interface CalendarGridProps {
+		events: CalendarEvent[];
+		month: string | null;
+		navProps: {
+			onNextMonth: () => void;
+			onPrevMonth: () => void;
+			onGoToToday: () => void;
+		};
+	}
+
+	const { events, month, navProps }: CalendarGridProps = $props();
 
 	const today = DateTime.now().toISODate();
 
-	// Map events by date for fast lookup
 	const eventsByDate = $derived.by(() => {
 		const map: Record<string, CalendarEvent[]> = {};
 		for (const e of events ?? []) {
@@ -26,9 +35,7 @@
 		return map;
 	});
 
-	// Current month display (for Month view this can stay "now" for MVP,
-	// or you can pass the month in as a prop later if you want navigation)
-	const monthStart = $derived.by(() => DateTime.fromISO(month).startOf('month'));
+	const monthStart = $derived.by(() => DateTime.fromISO(month ?? '').startOf('month'));
 
 	// Build Sunday-first grid for the month
 	const weeks = $derived.by(() => {
@@ -70,17 +77,10 @@
 		selectedEvents = eventsByDate[dayIso] ?? [];
 		sheetOpen = true;
 	}
-
-	function closeSheet() {
-		sheetOpen = false;
-	}
 </script>
 
 <div>
-	<h1 class="mb-2 text-lg font-semibold">
-		{monthStart.monthLong}
-		{monthStart.year}
-	</h1>
+	<CalendarNav {...navProps} monthAndYear="{monthStart.monthLong} {monthStart.year}" />
 
 	<!-- Weekday headers -->
 	<div class="grid grid-cols-7 text-center font-semibold pb-2 mb-2">
@@ -125,7 +125,9 @@
 						class={`mt-1 flex flex-col overflow-hidden flex-1 ${day.inMonth ? '' : 'opacity-50'}`}
 					>
 						{#each day.events.slice(0, 2) as event (event.showId + event.label)}
-							<span class="bg-blue-100 text-blue-800 text-xs rounded px-1 py-0.5 mb-0.5 truncate">
+							<span
+								class="bg-primary-100 text-primary-800 text-xs rounded px-1 py-0.5 mb-0.5 truncate"
+							>
 								{event.showName}
 							</span>
 						{/each}

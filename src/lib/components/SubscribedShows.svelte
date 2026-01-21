@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { Button, Listgroup, ListgroupItem } from 'flowbite-svelte';
 
 	type SubscribedShow = {
 		id: string;
@@ -38,8 +39,8 @@
 	}
 </script>
 
-<aside class="rounded border bg-white p-3">
-	<div class="mb-2 text-sm font-semibold text-gray-700">Subscribed shows</div>
+<div>
+	<h1 class="mb-4">Subscribed shows</h1>
 
 	{#if errorMsg}
 		<p class="mb-2 text-sm text-red-600">{errorMsg}</p>
@@ -48,9 +49,9 @@
 	{#if shows.length === 0}
 		<p class="text-sm text-gray-500">No subscriptions yet.</p>
 	{:else}
-		<ul class="space-y-2">
+		<Listgroup>
 			{#each shows as show (show.id)}
-				<li class="flex items-center justify-between gap-3 rounded border p-2">
+				<ListgroupItem class="flex justify-between">
 					<div class="min-w-0">
 						<div class="truncate text-sm font-medium">{show.name}</div>
 						<div class="text-xs text-gray-500">
@@ -58,15 +59,16 @@
 						</div>
 					</div>
 
-					<button
-						class="rounded border px-2 py-1 text-xs hover:bg-gray-50 disabled:opacity-50"
+					<Button
+						size="xs"
+						outline
 						disabled={busyShowId === show.id}
 						onclick={() => unsubscribe(show.id)}
 					>
 						{busyShowId === show.id ? '…' : 'Unsubscribe'}
-					</button>
-				</li>
+					</Button>
+				</ListgroupItem>
 			{/each}
-		</ul>
+		</Listgroup>
 	{/if}
-</aside>
+</div>
