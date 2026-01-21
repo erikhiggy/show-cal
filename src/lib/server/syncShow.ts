@@ -7,11 +7,19 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 	const today = DateTime.now().setZone('America/New_York');
 
 	for (const ep of episodes) {
-		const asDateTime = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd').setZone('America/New_York');
-		console.log('Show airdate: ', asDateTime);
-		console.log('Date today:', today);
+		const airDateFormatted = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd').setZone(
+			'America/New_York'
+		);
+		const airDateStartOfDay = airDateFormatted.startOf('day');
+		const todayStartOfDay = today.startOf('day');
+		console.log({
+			Season: ep.season,
+			Episode: ep.number,
+			'Airdate day': airDateStartOfDay,
+			Today: todayStartOfDay
+		});
 
-		if (asDateTime.day < today.day) {
+		if (airDateStartOfDay < todayStartOfDay) {
 			continue;
 		}
 		await prisma.episode.upsert({
