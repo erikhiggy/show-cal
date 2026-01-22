@@ -21,7 +21,7 @@
 <Drawer placement="bottom" bind:open transitionParams={{ duration: 100 }}>
 	<div>
 		<h1 class="mb-4">Episodes</h1>
-		<div class="max-h-100">
+		<div class="max-h-100 overflow-y-scroll">
 			{#if !date}
 				<p class="text-sm text-gray-500">No day selected.</p>
 			{:else if events.length === 0}
