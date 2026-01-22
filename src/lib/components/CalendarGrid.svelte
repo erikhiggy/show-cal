@@ -2,6 +2,7 @@
 	import { DateTime } from 'luxon';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
 	import CalendarNav from './CalendarNav.svelte';
+	import { lockBodyScroll } from '$lib/utils';
 
 	type CalendarEvent = {
 		date: string;
@@ -77,6 +78,10 @@
 		selectedEvents = eventsByDate[dayIso] ?? [];
 		sheetOpen = true;
 	}
+
+	$effect(() => {
+		lockBodyScroll(sheetOpen);
+	});
 </script>
 
 <div>

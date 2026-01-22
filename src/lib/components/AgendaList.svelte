@@ -2,6 +2,7 @@
 	import { DateTime } from 'luxon';
 	import { Drawer, Listgroup, ListgroupItem } from 'flowbite-svelte';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
+	import { lockBodyScroll } from '$lib/utils';
 
 	type AgendaEvent = {
 		date: string;
@@ -36,6 +37,10 @@
 		selectedEvents = items;
 		sheetOpen = true;
 	}
+
+	$effect(() => {
+		lockBodyScroll(sheetOpen);
+	});
 </script>
 
 <div class="space-y-3">
