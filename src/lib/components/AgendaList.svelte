@@ -1,22 +1,17 @@
 <script lang="ts">
 	import { DateTime } from 'luxon';
-	import { Drawer, Listgroup, ListgroupItem } from 'flowbite-svelte';
+	import { Listgroup, ListgroupItem } from 'flowbite-svelte';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
-	import { lockBodyScroll } from '$lib/utils';
+	import type { Event } from '$lib/types';
 
-	type AgendaEvent = {
-		date: string;
-		label: string;
-		showId: string;
-		showName: string;
-		season?: number;
-		number?: number;
-	};
+	interface AgendaListProps {
+		events: Event[];
+	}
 
-	const { events } = $props<{ events: AgendaEvent[] }>();
+	const { events }: AgendaListProps = $props();
 
 	const grouped = $derived.by(() => {
-		const map = new Map<string, AgendaEvent[]>();
+		const map = new Map<string, Event[]>();
 		for (const e of events ?? []) {
 			const arr = map.get(e.date) ?? [];
 			arr.push(e);
@@ -30,16 +25,28 @@
 	// Bottom sheet state
 	let sheetOpen = $state(false);
 	let selectedDate = $state<string | null>(null);
-	let selectedEvents = $state<AgendaEvent[]>([]);
+	let selectedEvents = $state<Event[]>([]);
 
-	function openDay(date: string, items: AgendaEvent[]) {
+	function openDay(date: string, items: Event[]) {
 		selectedDate = date;
 		selectedEvents = items;
 		sheetOpen = true;
 	}
 
 	$effect(() => {
-		lockBodyScroll(sheetOpen);
+		if (!sheetOpen) return;
+
+		const scrollY = window.scrollY;
+		document.body.style.position = 'fixed';
+		document.body.style.top = `-${scrollY}px`;
+		document.body.style.width = '100%';
+
+		return () => {
+			document.body.style.position = '';
+			document.body.style.top = '';
+			document.body.style.width = '';
+			window.scrollTo(0, scrollY);
+		};
 	});
 </script>
 
@@ -65,10 +72,18 @@
 						>
 					</div>
 				</button>
-				{#each items.slice(0, 2) as e (e.showId + e.label)}
+				{#each items
+					.sort((a, b) => DateTime.fromISO(a.airTime!).toUnixInteger() - DateTime.fromISO(b.airTime!).toUnixInteger())
+					.slice(0, 2) as e (e.showId + e.label)}
 					<ListgroupItem class="px-3 py-2">
 						<div class="min-w-0">
-							<p>{e.showName}</p>
+							{#if e.airTime}
+								<div class="flex gap-2">
+									<p>{e.showName}</p>
+									-
+									<p>{DateTime.fromISO(e.airTime).toLocaleString(DateTime.TIME_SIMPLE)}</p>
+								</div>
+							{/if}
 							<p>
 								{#if e.season != null && e.number != null}
 									S{e.season}E{e.number} •

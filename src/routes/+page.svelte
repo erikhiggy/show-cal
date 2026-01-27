@@ -8,7 +8,6 @@
 	import AgendaList from '$lib/components/AgendaList.svelte';
 	import ShowSearch from '$lib/components/ShowSearch.svelte';
 	import SubscribedShows from '$lib/components/SubscribedShows.svelte';
-	import { lockBodyScroll } from '$lib/utils';
 
 	const { data }: PageProps = $props();
 
@@ -16,10 +15,6 @@
 	let showModal = $state(false);
 
 	const monthStart = $derived.by(() => DateTime.fromISO(data.month ?? '').startOf('month'));
-
-	$effect(() => {
-		lockBodyScroll(showModal);
-	});
 
 	async function setMonth(next: DateTime) {
 		const nextMonthIso = next.startOf('month').toISODate();
@@ -77,7 +72,7 @@
 			</div>
 
 			{#if view === 'agenda'}
-				<AgendaList events={data.agendaEvents} />
+				<AgendaList events={data.monthEvents} />
 			{:else}
 				<CalendarGrid
 					navProps={{

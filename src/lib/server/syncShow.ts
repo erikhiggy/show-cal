@@ -10,12 +10,6 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 		const airDateFormatted = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd');
 		const airDateStartOfDay = airDateFormatted.startOf('day');
 		const todayStartOfDay = today.startOf('day');
-		console.log({
-			Season: ep.season,
-			Episode: ep.number,
-			'Airdate day': airDateStartOfDay,
-			Today: todayStartOfDay
-		});
 
 		if (airDateStartOfDay < todayStartOfDay) {
 			continue;
@@ -26,7 +20,8 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 				title: ep.name,
 				season: ep.season,
 				number: ep.number,
-				airDate: ep.airdate
+				airDate: ep.airdate,
+				airTime: ep.airstamp,
 			},
 			create: {
 				tvmazeId: ep.id,
@@ -35,6 +30,7 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 				season: ep.season,
 				number: ep.number,
 				airDate: ep.airdate,
+				airTime: ep.airstamp,
 				isSpecial: ep.number === 0
 			}
 		});

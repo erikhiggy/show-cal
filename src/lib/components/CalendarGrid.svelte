@@ -2,19 +2,19 @@
 	import { DateTime } from 'luxon';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
 	import CalendarNav from './CalendarNav.svelte';
-	import { lockBodyScroll } from '$lib/utils';
 
-	type CalendarEvent = {
+	type Event = {
 		date: string;
 		label: string;
 		showId: string;
 		showName: string;
+		airTime: string | null;
 		season?: number;
 		number?: number;
 	};
 
 	interface CalendarGridProps {
-		events: CalendarEvent[];
+		events: Event[];
 		month: string | null;
 		navProps: {
 			onNextMonth: () => void;
@@ -28,7 +28,7 @@
 	const today = DateTime.now().toISODate();
 
 	const eventsByDate = $derived.by(() => {
-		const map: Record<string, CalendarEvent[]> = {};
+		const map: Record<string, Event[]> = {};
 		for (const e of events ?? []) {
 			if (!map[e.date]) map[e.date] = [];
 			map[e.date].push(e);
@@ -46,8 +46,8 @@
 		const endDate = lastOfMonth.plus({ days: 6 - (lastOfMonth.weekday % 7) });
 
 		let current = startDate;
-		const calendar: { date: DateTime; events: CalendarEvent[]; inMonth: boolean }[][] = [];
-		let week: { date: DateTime; events: CalendarEvent[]; inMonth: boolean }[] = [];
+		const calendar: { date: DateTime; events: Event[]; inMonth: boolean }[][] = [];
+		let week: { date: DateTime; events: Event[]; inMonth: boolean }[] = [];
 
 		while (current <= endDate) {
 			const dateStr = current.toISODate()!;
@@ -71,7 +71,7 @@
 	// Bottom sheet state
 	let sheetOpen = $state(false);
 	let selectedDate = $state<string | null>(null);
-	let selectedEvents = $state<CalendarEvent[]>([]);
+	let selectedEvents = $state<Event[]>([]);
 
 	function openDay(dayIso: string) {
 		selectedDate = dayIso;
@@ -80,7 +80,19 @@
 	}
 
 	$effect(() => {
-		lockBodyScroll(sheetOpen);
+		if (!sheetOpen) return;
+
+		const scrollY = window.scrollY;
+		document.body.style.position = 'fixed';
+		document.body.style.top = `-${scrollY}px`;
+		document.body.style.width = '100%';
+
+		return () => {
+			document.body.style.position = '';
+			document.body.style.top = '';
+			document.body.style.width = '';
+			window.scrollTo(0, scrollY);
+		};
 	});
 </script>
 
@@ -129,7 +141,9 @@
 					<div
 						class={`mt-1 flex flex-col overflow-hidden flex-1 ${day.inMonth ? '' : 'opacity-50'}`}
 					>
-						{#each day.events.slice(0, 2) as event (event.showId + event.label)}
+						{#each day.events
+							.sort((a, b) => DateTime.fromISO(a.airTime!).toUnixInteger() - DateTime.fromISO(b.airTime!).toUnixInteger())
+							.slice(0, 2) as event (event.showId + event.label)}
 							<span
 								class="bg-primary-100 text-primary-800 text-xs rounded px-1 py-0.5 mb-0.5 truncate"
 							>

@@ -56,6 +56,7 @@ export async function load({ url }) {
   const mapEpisode = (ep: EpisodeWithShow) => ({
     date: ep.airDate!,
     label: ep.title,
+    airTime: ep.airTime,
     showId: ep.showId,
     showName: ep.show.name,
     // optional nice-to-have fields
