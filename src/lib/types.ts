@@ -15,3 +15,13 @@ export interface Event {
   season?: number;
 	number?: number;
 }
+
+export interface SubscribedShow {
+  id: string;
+  tvmazeId: number;
+  name: string;
+  status: string;
+  network?: string | null;
+  platform?: string | null;
+  imageUrl?: string | null;
+}
