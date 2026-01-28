@@ -1,21 +1,18 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { Button, Listgroup, ListgroupItem } from 'flowbite-svelte';
+	import type { SubscribedShow } from '$lib/types';
+	import { Button, Listgroup, ListgroupItem, Spinner } from 'flowbite-svelte';
+	import { RefreshOutline } from 'flowbite-svelte-icons';
 
-	type SubscribedShow = {
-		id: string;
-		tvmazeId: number;
-		name: string;
-		status: string;
-		network?: string | null;
-		platform?: string | null;
-		imageUrl?: string | null;
-	};
+	interface SubscribedShowsProps {
+		shows: SubscribedShow[];
+	}
 
-	const { shows } = $props<{ shows: SubscribedShow[] }>();
+	const { shows }: SubscribedShowsProps = $props();
 
 	let busyShowId = $state<string | null>(null);
 	let errorMsg = $state<string | null>(null);
+	let syncLoading = $state(false);
 
 	async function unsubscribe(showId: string) {
 		errorMsg = null;
@@ -37,10 +34,43 @@
 			busyShowId = null;
 		}
 	}
+
+	const syncShows = async (showIds: string[]) => {
+		syncLoading = true;
+		const promises = showIds.map((showId) => {
+			const request = {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ showId })
+			};
+
+			return fetch('/api/sync/show', request);
+		});
+
+		Promise.all(promises)
+			.then(() => {
+				console.log(`${showIds.length} Shows synced successfully!`);
+				invalidateAll();
+			})
+			.catch(() => console.log('Failed to sync shows'))
+			.finally(() => (syncLoading = false));
+	};
 </script>
 
 <div>
-	<h1 class="mb-4">Subscribed shows</h1>
+	<div class="flex gap-2">
+		<h1 class="mb-4">Subscribed shows</h1>
+		{#if syncLoading}
+			<Spinner color="gray" class="mt-0.75" size="4" />
+		{:else}
+			<RefreshOutline
+				class="mt-0.75"
+				size="md"
+				aria-label="sync shows"
+				onclick={() => syncShows(shows.map((show) => show.id))}
+			/>
+		{/if}
+	</div>
 
 	<div class="max-h-100 overflow-y-scroll">
 		{#if errorMsg}
