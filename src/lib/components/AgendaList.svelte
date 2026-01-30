@@ -17,7 +17,7 @@
 			arr.push(e);
 			map.set(e.date, arr);
 		}
-		return Array.from(map.entries()); // [ [date, events[]], ... ]
+		return Array.from(map.entries());
 	});
 
 	const today = DateTime.now().toISODate();

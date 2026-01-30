@@ -72,7 +72,7 @@
 			</div>
 
 			{#if view === 'agenda'}
-				<AgendaList events={data.monthEvents} />
+				<AgendaList events={data.agendaEvents} />
 			{:else}
 				<CalendarGrid
 					navProps={{
