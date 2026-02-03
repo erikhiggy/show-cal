@@ -68,7 +68,7 @@
 							>
 						{/if}
 						<span class="text-xs text-gray-500"
-							>{items.length} item{items.length === 1 ? '' : 's'}</span
+							>{items.length} episode{items.length === 1 ? '' : 's'}</span
 						>
 					</div>
 				</button>
