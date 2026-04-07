@@ -1,9 +1,14 @@
 import { prisma } from '$lib/server/db';
-import { getShowEpisodes } from '$lib/server/tvmaze';
+import { getShow, getShowEpisodes } from '$lib/server/tvmaze';
 import { DateTime } from 'luxon';
 
 export async function syncShowEpisodes(showId: string, tvmazeId: number) {
-	const episodes = await getShowEpisodes(tvmazeId);
+	const [showData, episodes] = await Promise.all([getShow(tvmazeId), getShowEpisodes(tvmazeId)]);
+
+	const imageUrl = showData.image?.medium ?? null;
+	if (imageUrl) {
+		await prisma.show.update({ where: { id: showId }, data: { imageUrl } });
+	}
 	const today = DateTime.now();
 
 	for (const ep of episodes) {
