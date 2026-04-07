@@ -1,9 +1,9 @@
 export type CalendarEvent = {
-	date: string; // YYYY-MM-DD
+	date: string;
 	showId: string;
 	showName: string;
 	platform?: string;
-	label: string; // e.g., "S3E1", "Season 2 available"
+	label: string;
 };
 
 export interface Event {
@@ -14,6 +14,7 @@ export interface Event {
 	airTime: string | null;
 	season?: number;
 	number?: number;
+	imageUrl?: string | null;
 }
 
 export interface SubscribedShow {
@@ -24,4 +25,13 @@ export interface SubscribedShow {
 	network?: string | null;
 	platform?: string | null;
 	imageUrl?: string | null;
+}
+
+export interface SearchResult {
+	tvmazeId: number;
+	name: string;
+	image: string | null;
+	network: string;
+	status: string;
+	premiered: string | null;
 }

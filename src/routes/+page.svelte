@@ -1,92 +1,51 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { DateTime } from 'luxon';
-	import { ButtonGroup, Button, Drawer } from 'flowbite-svelte';
-	import { goto } from '$app/navigation';
 
-	import CalendarGrid from '$lib/components/CalendarGrid.svelte';
-	import AgendaList from '$lib/components/AgendaList.svelte';
-	import ShowSearch from '$lib/components/ShowSearch.svelte';
-	import SubscribedShows from '$lib/components/SubscribedShows.svelte';
+	import ScheduleView from '$lib/components/ScheduleView.svelte';
+	import ShowsView from '$lib/components/ShowsView.svelte';
+	import SearchView from '$lib/components/SearchView.svelte';
+	import BottomNav from '$lib/components/BottomNav.svelte';
+	import Sidebar from '$lib/components/Sidebar.svelte';
+	import Toast from '$lib/components/Toast.svelte';
 
 	const { data }: PageProps = $props();
 
-	let view = $state<'agenda' | 'month'>('agenda');
-	let showModal = $state(false);
-
-	const monthStart = $derived.by(() => DateTime.fromISO(data.month ?? '').startOf('month'));
-
-	function setMonth(next: DateTime) {
-		const nextMonthIso = next.startOf('month').toISODate();
-		if (!nextMonthIso) return;
-		goto(`?month=${nextMonthIso}`, { keepFocus: true, noScroll: true });
-	}
-
-	function prevMonth() {
-		setMonth(monthStart.minus({ months: 1 }));
-	}
-
-	function nextMonth() {
-		setMonth(monthStart.plus({ months: 1 }));
-	}
-
-	function goToToday() {
-		setMonth(DateTime.now());
-	}
+	type Tab = 'schedule' | 'shows' | 'search';
+	let tab = $state<Tab>('schedule');
 </script>
 
-<div class="mx-auto max-w-8xl p-4">
-	<div class="grid gap-4 md:grid-cols-[280px_1fr]">
-		<div class="hidden md:block">
-			<SubscribedShows shows={data.subscribedShows} />
-		</div>
+<svelte:head>
+	<title>show-cal</title>
+</svelte:head>
 
-		<main class="space-y-4">
-			<ShowSearch subscribedTvmazeIds={data.subscribedTvmazeIds} />
-			{#if data.subscribedShows.length > 0}<Button
-					class="w-full md:hidden"
-					outline
-					onclick={() => (showModal = true)}>View subscribed shows</Button
-				>{/if}
-			<div class="flex flex-wrap items-center gap-2">
-				<ButtonGroup class="w-full md:w-auto" role="group" aria-label="View switch">
-					<Button
-						pill
-						color={view === 'agenda' ? 'primary' : 'alternative'}
-						onclick={() => (view = 'agenda')}
-						class="flex-1 md:flex-none"
-					>
-						Next 14 days
-					</Button>
+<div class="flex h-dvh overflow-hidden bg-gray-50">
+	<!-- Desktop sidebar -->
+	<Sidebar shows={data.subscribedShows} onSearchClick={() => (tab = 'search')} />
 
-					<Button
-						pill
-						color={view === 'month' ? 'primary' : 'alternative'}
-						onclick={() => (view = 'month')}
-						class="flex-1 md:flex-none"
-					>
-						Month
-					</Button>
-				</ButtonGroup>
+	<!-- Main content -->
+	<main class="flex-1 overflow-y-auto pb-16 md:pb-0" id="main-content">
+		{#if tab === 'schedule'}
+			<div role="tabpanel" id="tabpanel-schedule" aria-labelledby="tab-schedule">
+				<ScheduleView events={data.agendaEvents} />
 			</div>
+		{/if}
 
-			{#if view === 'agenda'}
-				<AgendaList events={data.agendaEvents} />
-			{:else}
-				<CalendarGrid
-					navProps={{
-						onGoToToday: goToToday,
-						onNextMonth: nextMonth,
-						onPrevMonth: prevMonth
-					}}
-					events={data.monthEvents}
-					month={data.month}
-				/>
-			{/if}
-		</main>
-	</div>
+		{#if tab === 'shows'}
+			<div role="tabpanel" id="tabpanel-shows" aria-labelledby="tab-shows" class="md:hidden h-full">
+				<ShowsView shows={data.subscribedShows} />
+			</div>
+		{/if}
+
+		{#if tab === 'search'}
+			<div role="tabpanel" id="tabpanel-search" aria-labelledby="tab-search" class="h-full">
+				<SearchView subscribedTvmazeIds={data.subscribedTvmazeIds} />
+			</div>
+		{/if}
+	</main>
 </div>
 
-<Drawer placement="bottom" bind:open={showModal} transitionParams={{ duration: 100 }}>
-	<SubscribedShows shows={data.subscribedShows} />
-</Drawer>
+<!-- Mobile bottom nav -->
+<BottomNav {tab} onTabChange={(t) => (tab = t)} />
+
+<!-- Toast notifications -->
+<Toast />

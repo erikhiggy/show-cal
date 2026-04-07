@@ -3,7 +3,7 @@ import { prisma } from '$lib/server/db';
 import { syncShowEpisodes } from '$lib/server/syncShow';
 
 export async function POST({ request }) {
-	const { tvmazeId, name, status, network } = await request.json();
+	const { tvmazeId, name, status, network, imageUrl } = await request.json();
 
 	// For MVP: assume a single user
 	const user = await prisma.user.findFirst();
@@ -13,12 +13,13 @@ export async function POST({ request }) {
 
 	const show = await prisma.show.upsert({
 		where: { tvmazeId },
-		update: {},
+		update: { imageUrl: imageUrl ?? undefined },
 		create: {
 			tvmazeId,
 			name,
 			status,
-			network
+			network,
+			imageUrl: imageUrl ?? null
 		}
 	});
 
