@@ -1,9 +1,11 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
+
 	const { open, title, onClose, children } = $props<{
 		open: boolean;
 		title?: string;
 		onClose: () => void;
-		children: any;
+		children: Snippet;
 	}>();
 
 	function handleKeydown(e: KeyboardEvent) {

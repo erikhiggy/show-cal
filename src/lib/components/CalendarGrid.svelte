@@ -112,8 +112,8 @@
 
 	<!-- Calendar grid -->
 	<div class="grid grid-rows-6 grid-cols-7 gap-1">
-		{#each weeks as week}
-			{#each week as day}
+		{#each weeks as week (week[0].date.toISODate())}
+			{#each week as day (day.date.toISODate())}
 				{@const dayIso = day.date.toISODate()!}
 				{@const isToday = dayIso === today}
 				{@const hasEvents = day.events.length > 0}

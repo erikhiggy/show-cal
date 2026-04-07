@@ -3,40 +3,40 @@ import { prisma } from '$lib/server/db';
 import { syncShowEpisodes } from '$lib/server/syncShow';
 
 export async function POST({ request }) {
-  const { tvmazeId, name, status, network } = await request.json();
+	const { tvmazeId, name, status, network } = await request.json();
 
-  // For MVP: assume a single user
-  const user = await prisma.user.findFirst();
-  if (!user) {
-    return json({ error: 'No user found' }, { status: 400 });
-  }
+	// For MVP: assume a single user
+	const user = await prisma.user.findFirst();
+	if (!user) {
+		return json({ error: 'No user found' }, { status: 400 });
+	}
 
-  const show = await prisma.show.upsert({
-    where: { tvmazeId },
-    update: {},
-    create: {
-      tvmazeId,
-      name,
-      status,
-      network
-    },
-  });
+	const show = await prisma.show.upsert({
+		where: { tvmazeId },
+		update: {},
+		create: {
+			tvmazeId,
+			name,
+			status,
+			network
+		}
+	});
 
-  await prisma.subscription.upsert({
-    where: {
-      userId_showId: {
-        userId: user.id,
-        showId: show.id,
-      },
-    },
-    update: {},
-    create: {
-      userId: user.id,
-      showId: show.id,
-    },
-  });
+	await prisma.subscription.upsert({
+		where: {
+			userId_showId: {
+				userId: user.id,
+				showId: show.id
+			}
+		},
+		update: {},
+		create: {
+			userId: user.id,
+			showId: show.id
+		}
+	});
 
-  await syncShowEpisodes(show.id, tvmazeId);
+	await syncShowEpisodes(show.id, tvmazeId);
 
-  return json({ success: true });
+	return json({ success: true });
 }

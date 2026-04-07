@@ -16,23 +16,22 @@
 
 	const monthStart = $derived.by(() => DateTime.fromISO(data.month ?? '').startOf('month'));
 
-	async function setMonth(next: DateTime) {
+	function setMonth(next: DateTime) {
 		const nextMonthIso = next.startOf('month').toISODate();
 		if (!nextMonthIso) return;
-
-		await goto(`?month=${nextMonthIso}`, { keepFocus: true, noScroll: true });
+		goto(`?month=${nextMonthIso}`, { keepFocus: true, noScroll: true });
 	}
 
 	function prevMonth() {
-		return setMonth(monthStart.minus({ months: 1 }));
+		setMonth(monthStart.minus({ months: 1 }));
 	}
 
 	function nextMonth() {
-		return setMonth(monthStart.plus({ months: 1 }));
+		setMonth(monthStart.plus({ months: 1 }));
 	}
 
 	function goToToday() {
-		return setMonth(DateTime.now());
+		setMonth(DateTime.now());
 	}
 </script>
 

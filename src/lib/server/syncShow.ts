@@ -21,7 +21,7 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 				season: ep.season,
 				number: ep.number,
 				airDate: ep.airdate,
-				airTime: ep.airstamp,
+				airTime: ep.airstamp
 			},
 			create: {
 				tvmazeId: ep.id,

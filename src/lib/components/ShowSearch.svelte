@@ -2,6 +2,15 @@
 	import { invalidateAll } from '$app/navigation';
 	import { Button, Listgroup, ListgroupItem, Search } from 'flowbite-svelte';
 
+	interface ShowResult {
+		tvmazeId: number;
+		name: string;
+		image: string | null;
+		network: string;
+		status: string;
+		premiered: string | null;
+	}
+
 	const { subscribedTvmazeIds = [] } = $props<{
 		subscribedTvmazeIds?: number[];
 	}>();
@@ -10,7 +19,7 @@
 
 	let query = $state('');
 	let timeout: NodeJS.Timeout | undefined = $state();
-	let results = $state<any[]>([]);
+	let results = $state<ShowResult[]>([]);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
@@ -30,7 +39,7 @@
 			}
 
 			results = await res.json();
-		} catch (e) {
+		} catch {
 			error = 'Failed to search shows';
 		} finally {
 			loading = false;
@@ -69,7 +78,7 @@
 
 			query = '';
 			reset();
-		} catch (e) {
+		} catch {
 			error = 'Failed to subscribe to show';
 		}
 	}

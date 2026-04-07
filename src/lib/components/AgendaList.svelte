@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { DateTime } from 'luxon';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { Listgroup, ListgroupItem } from 'flowbite-svelte';
 	import DayDetailsSheet from '$lib/components/DayDetailsSheet.svelte';
 	import type { Event } from '$lib/types';
@@ -11,7 +12,7 @@
 	const { events }: AgendaListProps = $props();
 
 	const grouped = $derived.by(() => {
-		const map = new Map<string, Event[]>();
+		const map = new SvelteMap<string, Event[]>();
 		for (const e of events ?? []) {
 			const arr = map.get(e.date) ?? [];
 			arr.push(e);
