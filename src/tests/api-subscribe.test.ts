@@ -12,7 +12,7 @@ vi.mock('$lib/server/syncShow', () => ({
 	syncShowEpisodes: vi.fn()
 }));
 
-import { POST } from './+server';
+import { POST } from '../routes/api/subscribe/+server';
 import { prisma } from '$lib/server/db';
 import { syncShowEpisodes } from '$lib/server/syncShow';
 

@@ -4,7 +4,7 @@ vi.mock('$lib/server/tvmaze', () => ({
 	searchShows: vi.fn()
 }));
 
-import { GET } from './+server';
+import { GET } from '../routes/api/search/shows/+server';
 import { searchShows } from '$lib/server/tvmaze';
 
 const mockSearchShows = searchShows as ReturnType<typeof vi.fn>;
