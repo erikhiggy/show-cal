@@ -18,12 +18,12 @@ describe('createPrismaClient (database safety guards)', () => {
 		// Must use class syntax because db.ts calls these with `new`.
 		vi.doMock('@prisma/adapter-pg', () => ({
 			PrismaPg: class MockPrismaPg {
-				constructor(_opts: unknown) {}
+				constructor() {}
 			}
 		}));
 		vi.doMock('$lib/generated/prisma/client', () => ({
 			PrismaClient: class MockPrismaClient {
-				constructor(_opts: unknown) {}
+				constructor() {}
 			}
 		}));
 	});
