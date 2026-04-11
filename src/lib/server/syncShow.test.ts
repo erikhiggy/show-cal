@@ -18,8 +18,8 @@ import { prisma } from '$lib/server/db';
 import { getShow, getShowEpisodes } from '$lib/server/tvmaze';
 
 // Cast to typed mocks for convenience
-const mockShow = prisma.show as { update: ReturnType<typeof vi.fn> };
-const mockEpisode = prisma.episode as { upsert: ReturnType<typeof vi.fn> };
+const mockShow = prisma.show as unknown as { update: ReturnType<typeof vi.fn> };
+const mockEpisode = prisma.episode as unknown as { upsert: ReturnType<typeof vi.fn> };
 const mockGetShow = getShow as ReturnType<typeof vi.fn>;
 const mockGetShowEpisodes = getShowEpisodes as ReturnType<typeof vi.fn>;
 

@@ -16,9 +16,9 @@ import { POST } from '../routes/api/subscribe/+server';
 import { prisma } from '$lib/server/db';
 import { syncShowEpisodes } from '$lib/server/syncShow';
 
-const mockUser = prisma.user as { findFirst: ReturnType<typeof vi.fn> };
-const mockShow = prisma.show as { upsert: ReturnType<typeof vi.fn> };
-const mockSubscription = prisma.subscription as { upsert: ReturnType<typeof vi.fn> };
+const mockUser = prisma.user as unknown as { findFirst: ReturnType<typeof vi.fn> };
+const mockShow = prisma.show as unknown as { upsert: ReturnType<typeof vi.fn> };
+const mockSubscription = prisma.subscription as unknown as { upsert: ReturnType<typeof vi.fn> };
 const mockSync = syncShowEpisodes as ReturnType<typeof vi.fn>;
 
 function makeEvent(body: Record<string, unknown>) {
