@@ -66,7 +66,12 @@ describe('GET /api/search/shows', () => {
 
 	it('falls back to webChannel name when network is absent', async () => {
 		mockSearchShows.mockResolvedValue([
-			makeTVMazeShow({ id: 2, name: 'Stranger Things', network: null, webChannel: { name: 'Netflix' } })
+			makeTVMazeShow({
+				id: 2,
+				name: 'Stranger Things',
+				network: null,
+				webChannel: { name: 'Netflix' }
+			})
 		]);
 
 		const res = await GET(makeEvent('?q=stranger'));
@@ -76,9 +81,7 @@ describe('GET /api/search/shows', () => {
 	});
 
 	it('uses "Unknown" when both network and webChannel are absent', async () => {
-		mockSearchShows.mockResolvedValue([
-			makeTVMazeShow({ id: 3, network: null, webChannel: null })
-		]);
+		mockSearchShows.mockResolvedValue([makeTVMazeShow({ id: 3, network: null, webChannel: null })]);
 
 		const res = await GET(makeEvent('?q=unknown'));
 		const data = await res.json();

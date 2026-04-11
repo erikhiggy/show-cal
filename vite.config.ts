@@ -10,9 +10,7 @@ export default defineConfig({
 		include: ['src/**/*.test.ts'],
 		environment: 'node',
 		alias: {
-			'$env/dynamic/private': fileURLToPath(
-				new URL('./src/test/mocks/env.ts', import.meta.url)
-			)
+			'$env/dynamic/private': fileURLToPath(new URL('./src/test/mocks/env.ts', import.meta.url))
 		}
 	}
 });
