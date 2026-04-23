@@ -2,6 +2,7 @@
 	import type { PageProps } from './$types';
 
 	import ScheduleView from '$lib/components/ScheduleView.svelte';
+	import CalendarView from '$lib/components/CalendarView.svelte';
 	import ShowsView from '$lib/components/ShowsView.svelte';
 	import SearchView from '$lib/components/SearchView.svelte';
 	import BottomNav from '$lib/components/BottomNav.svelte';
@@ -10,7 +11,7 @@
 
 	const { data }: PageProps = $props();
 
-	type Tab = 'schedule' | 'shows' | 'search';
+	type Tab = 'schedule' | 'calendar' | 'shows' | 'search';
 	let tab = $state<Tab>('schedule');
 </script>
 
@@ -27,6 +28,12 @@
 		{#if tab === 'schedule'}
 			<div role="tabpanel" id="tabpanel-schedule" aria-labelledby="tab-schedule">
 				<ScheduleView events={data.agendaEvents} />
+			</div>
+		{/if}
+
+		{#if tab === 'calendar'}
+			<div role="tabpanel" id="tabpanel-calendar" aria-labelledby="tab-calendar" class="h-full">
+				<CalendarView events={data.monthEvents} month={data.month} />
 			</div>
 		{/if}
 

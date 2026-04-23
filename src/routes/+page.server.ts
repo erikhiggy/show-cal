@@ -7,7 +7,7 @@ interface EpisodeWithShow extends Episode {
 	show: Show;
 }
 
-export async function load() {
+export async function load({ url }) {
 	const user = await prisma.user.findFirst({
 		include: {
 			subscriptions: { include: { show: true } }
@@ -22,14 +22,35 @@ export async function load() {
 	const agendaEnd = DateTime.now().plus({ days: 13 }).toISODate();
 	if (!today || !agendaEnd) throw error(500, 'Invalid date range');
 
-	const agendaEpisodes = await prisma.episode.findMany({
-		where: {
-			showId: { in: subscribedShowIds },
-			airDate: { gte: today, lte: agendaEnd }
-		},
-		include: { show: true },
-		orderBy: [{ airDate: 'asc' }, { season: 'asc' }, { number: 'asc' }]
-	});
+	const monthParam = url.searchParams.get('month');
+	const parsedMonth = monthParam ? DateTime.fromISO(monthParam) : null;
+	const monthAnchor =
+		parsedMonth && parsedMonth.isValid
+			? parsedMonth.startOf('month')
+			: DateTime.now().startOf('month');
+
+	const monthStart = monthAnchor.toISODate();
+	const monthEnd = monthAnchor.endOf('month').toISODate();
+	if (!monthStart || !monthEnd) throw error(500, 'Invalid month range');
+
+	const [agendaEpisodes, monthEpisodes] = await Promise.all([
+		prisma.episode.findMany({
+			where: {
+				showId: { in: subscribedShowIds },
+				airDate: { gte: today, lte: agendaEnd }
+			},
+			include: { show: true },
+			orderBy: [{ airDate: 'asc' }, { season: 'asc' }, { number: 'asc' }]
+		}),
+		prisma.episode.findMany({
+			where: {
+				showId: { in: subscribedShowIds },
+				airDate: { gte: monthStart, lte: monthEnd }
+			},
+			include: { show: true },
+			orderBy: [{ airDate: 'asc' }, { season: 'asc' }, { number: 'asc' }]
+		})
+	]);
 
 	const mapEpisode = (ep: EpisodeWithShow) => ({
 		date: ep.airDate!,
@@ -54,6 +75,8 @@ export async function load() {
 			imageUrl: show.imageUrl
 		})),
 		subscribedTvmazeIds: subscribedShows.map((s) => s.tvmazeId),
-		agendaEvents: agendaEpisodes.map(mapEpisode)
+		agendaEvents: agendaEpisodes.map(mapEpisode),
+		monthEvents: monthEpisodes.map(mapEpisode),
+		month: monthStart
 	};
 }
