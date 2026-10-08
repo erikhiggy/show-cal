@@ -7,14 +7,13 @@
 
 	interface ScheduleViewProps {
 		events: Event[];
+		today: string;
 	}
 
-	const { events }: ScheduleViewProps = $props();
-
-	const today = DateTime.now().toISODate()!;
+	const { events, today }: ScheduleViewProps = $props();
 
 	const days = $derived(
-		Array.from({ length: 14 }, (_, i) => DateTime.now().plus({ days: i }).toISODate()!)
+		Array.from({ length: 14 }, (_, i) => DateTime.fromISO(today).plus({ days: i }).toISODate()!)
 	);
 
 	const grouped = $derived.by(() => {
