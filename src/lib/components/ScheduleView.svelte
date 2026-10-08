@@ -102,6 +102,7 @@
 									season={event.season}
 									number={event.number}
 									airTime={event.airTime}
+									runtime={event.runtime}
 									imageUrl={event.imageUrl}
 								/>
 							{/each}

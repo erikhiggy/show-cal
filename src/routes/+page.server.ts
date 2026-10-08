@@ -60,6 +60,7 @@ export async function load({ url }) {
 		date: ep.airDate!,
 		label: ep.title,
 		airTime: ep.airTime,
+		runtime: ep.runtime,
 		showId: ep.showId,
 		showName: ep.show.name,
 		imageUrl: ep.show.imageUrl,

@@ -29,12 +29,14 @@ export type EpisodeAvgAggregateOutputType = {
 	tvmazeId: number | null;
 	season: number | null;
 	number: number | null;
+	runtime: number | null;
 };
 
 export type EpisodeSumAggregateOutputType = {
 	tvmazeId: number | null;
 	season: number | null;
 	number: number | null;
+	runtime: number | null;
 };
 
 export type EpisodeMinAggregateOutputType = {
@@ -46,6 +48,7 @@ export type EpisodeMinAggregateOutputType = {
 	title: string | null;
 	airDate: string | null;
 	airTime: string | null;
+	runtime: number | null;
 	isSpecial: boolean | null;
 };
 
@@ -58,6 +61,7 @@ export type EpisodeMaxAggregateOutputType = {
 	title: string | null;
 	airDate: string | null;
 	airTime: string | null;
+	runtime: number | null;
 	isSpecial: boolean | null;
 };
 
@@ -70,6 +74,7 @@ export type EpisodeCountAggregateOutputType = {
 	title: number;
 	airDate: number;
 	airTime: number;
+	runtime: number;
 	isSpecial: number;
 	_all: number;
 };
@@ -78,12 +83,14 @@ export type EpisodeAvgAggregateInputType = {
 	tvmazeId?: true;
 	season?: true;
 	number?: true;
+	runtime?: true;
 };
 
 export type EpisodeSumAggregateInputType = {
 	tvmazeId?: true;
 	season?: true;
 	number?: true;
+	runtime?: true;
 };
 
 export type EpisodeMinAggregateInputType = {
@@ -95,6 +102,7 @@ export type EpisodeMinAggregateInputType = {
 	title?: true;
 	airDate?: true;
 	airTime?: true;
+	runtime?: true;
 	isSpecial?: true;
 };
 
@@ -107,6 +115,7 @@ export type EpisodeMaxAggregateInputType = {
 	title?: true;
 	airDate?: true;
 	airTime?: true;
+	runtime?: true;
 	isSpecial?: true;
 };
 
@@ -119,6 +128,7 @@ export type EpisodeCountAggregateInputType = {
 	title?: true;
 	airDate?: true;
 	airTime?: true;
+	runtime?: true;
 	isSpecial?: true;
 	_all?: true;
 };
@@ -219,6 +229,7 @@ export type EpisodeGroupByOutputType = {
 	title: string;
 	airDate: string;
 	airTime: string | null;
+	runtime: number | null;
 	isSpecial: boolean;
 	_count: EpisodeCountAggregateOutputType | null;
 	_avg: EpisodeAvgAggregateOutputType | null;
@@ -251,6 +262,7 @@ export type EpisodeWhereInput = {
 	title?: Prisma.StringFilter<'Episode'> | string;
 	airDate?: Prisma.StringFilter<'Episode'> | string;
 	airTime?: Prisma.StringNullableFilter<'Episode'> | string | null;
+	runtime?: Prisma.IntNullableFilter<'Episode'> | number | null;
 	isSpecial?: Prisma.BoolFilter<'Episode'> | boolean;
 	show?: Prisma.XOR<Prisma.ShowScalarRelationFilter, Prisma.ShowWhereInput>;
 };
@@ -264,6 +276,7 @@ export type EpisodeOrderByWithRelationInput = {
 	title?: Prisma.SortOrder;
 	airDate?: Prisma.SortOrder;
 	airTime?: Prisma.SortOrderInput | Prisma.SortOrder;
+	runtime?: Prisma.SortOrderInput | Prisma.SortOrder;
 	isSpecial?: Prisma.SortOrder;
 	show?: Prisma.ShowOrderByWithRelationInput;
 };
@@ -281,6 +294,7 @@ export type EpisodeWhereUniqueInput = Prisma.AtLeast<
 		title?: Prisma.StringFilter<'Episode'> | string;
 		airDate?: Prisma.StringFilter<'Episode'> | string;
 		airTime?: Prisma.StringNullableFilter<'Episode'> | string | null;
+		runtime?: Prisma.IntNullableFilter<'Episode'> | number | null;
 		isSpecial?: Prisma.BoolFilter<'Episode'> | boolean;
 		show?: Prisma.XOR<Prisma.ShowScalarRelationFilter, Prisma.ShowWhereInput>;
 	},
@@ -296,6 +310,7 @@ export type EpisodeOrderByWithAggregationInput = {
 	title?: Prisma.SortOrder;
 	airDate?: Prisma.SortOrder;
 	airTime?: Prisma.SortOrderInput | Prisma.SortOrder;
+	runtime?: Prisma.SortOrderInput | Prisma.SortOrder;
 	isSpecial?: Prisma.SortOrder;
 	_count?: Prisma.EpisodeCountOrderByAggregateInput;
 	_avg?: Prisma.EpisodeAvgOrderByAggregateInput;
@@ -320,6 +335,7 @@ export type EpisodeScalarWhereWithAggregatesInput = {
 	title?: Prisma.StringWithAggregatesFilter<'Episode'> | string;
 	airDate?: Prisma.StringWithAggregatesFilter<'Episode'> | string;
 	airTime?: Prisma.StringNullableWithAggregatesFilter<'Episode'> | string | null;
+	runtime?: Prisma.IntNullableWithAggregatesFilter<'Episode'> | number | null;
 	isSpecial?: Prisma.BoolWithAggregatesFilter<'Episode'> | boolean;
 };
 
@@ -331,6 +347,7 @@ export type EpisodeCreateInput = {
 	title: string;
 	airDate: string;
 	airTime?: string | null;
+	runtime?: number | null;
 	isSpecial: boolean;
 	show: Prisma.ShowCreateNestedOneWithoutEpisodesInput;
 };
@@ -344,6 +361,7 @@ export type EpisodeUncheckedCreateInput = {
 	title: string;
 	airDate: string;
 	airTime?: string | null;
+	runtime?: number | null;
 	isSpecial: boolean;
 };
 
@@ -355,6 +373,7 @@ export type EpisodeUpdateInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 	show?: Prisma.ShowUpdateOneRequiredWithoutEpisodesNestedInput;
 };
@@ -368,6 +387,7 @@ export type EpisodeUncheckedUpdateInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 
@@ -380,6 +400,7 @@ export type EpisodeCreateManyInput = {
 	title: string;
 	airDate: string;
 	airTime?: string | null;
+	runtime?: number | null;
 	isSpecial: boolean;
 };
 
@@ -391,6 +412,7 @@ export type EpisodeUpdateManyMutationInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 
@@ -403,6 +425,7 @@ export type EpisodeUncheckedUpdateManyInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 
@@ -425,6 +448,7 @@ export type EpisodeCountOrderByAggregateInput = {
 	title?: Prisma.SortOrder;
 	airDate?: Prisma.SortOrder;
 	airTime?: Prisma.SortOrder;
+	runtime?: Prisma.SortOrder;
 	isSpecial?: Prisma.SortOrder;
 };
 
@@ -432,6 +456,7 @@ export type EpisodeAvgOrderByAggregateInput = {
 	tvmazeId?: Prisma.SortOrder;
 	season?: Prisma.SortOrder;
 	number?: Prisma.SortOrder;
+	runtime?: Prisma.SortOrder;
 };
 
 export type EpisodeMaxOrderByAggregateInput = {
@@ -443,6 +468,7 @@ export type EpisodeMaxOrderByAggregateInput = {
 	title?: Prisma.SortOrder;
 	airDate?: Prisma.SortOrder;
 	airTime?: Prisma.SortOrder;
+	runtime?: Prisma.SortOrder;
 	isSpecial?: Prisma.SortOrder;
 };
 
@@ -455,6 +481,7 @@ export type EpisodeMinOrderByAggregateInput = {
 	title?: Prisma.SortOrder;
 	airDate?: Prisma.SortOrder;
 	airTime?: Prisma.SortOrder;
+	runtime?: Prisma.SortOrder;
 	isSpecial?: Prisma.SortOrder;
 };
 
@@ -462,6 +489,7 @@ export type EpisodeSumOrderByAggregateInput = {
 	tvmazeId?: Prisma.SortOrder;
 	season?: Prisma.SortOrder;
 	number?: Prisma.SortOrder;
+	runtime?: Prisma.SortOrder;
 };
 
 export type EpisodeCreateNestedManyWithoutShowInput = {
@@ -550,6 +578,14 @@ export type EpisodeUncheckedUpdateManyWithoutShowNestedInput = {
 	deleteMany?: Prisma.EpisodeScalarWhereInput | Prisma.EpisodeScalarWhereInput[];
 };
 
+export type NullableIntFieldUpdateOperationsInput = {
+	set?: number | null;
+	increment?: number;
+	decrement?: number;
+	multiply?: number;
+	divide?: number;
+};
+
 export type EpisodeCreateWithoutShowInput = {
 	id?: string;
 	tvmazeId: number;
@@ -558,6 +594,7 @@ export type EpisodeCreateWithoutShowInput = {
 	title: string;
 	airDate: string;
 	airTime?: string | null;
+	runtime?: number | null;
 	isSpecial: boolean;
 };
 
@@ -569,6 +606,7 @@ export type EpisodeUncheckedCreateWithoutShowInput = {
 	title: string;
 	airDate: string;
 	airTime?: string | null;
+	runtime?: number | null;
 	isSpecial: boolean;
 };
 
@@ -625,6 +663,7 @@ export type EpisodeScalarWhereInput = {
 	title?: Prisma.StringFilter<'Episode'> | string;
 	airDate?: Prisma.StringFilter<'Episode'> | string;
 	airTime?: Prisma.StringNullableFilter<'Episode'> | string | null;
+	runtime?: Prisma.IntNullableFilter<'Episode'> | number | null;
 	isSpecial?: Prisma.BoolFilter<'Episode'> | boolean;
 };
 
@@ -636,6 +675,7 @@ export type EpisodeCreateManyShowInput = {
 	title: string;
 	airDate: string;
 	airTime?: string | null;
+	runtime?: number | null;
 	isSpecial: boolean;
 };
 
@@ -647,6 +687,7 @@ export type EpisodeUpdateWithoutShowInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 
@@ -658,6 +699,7 @@ export type EpisodeUncheckedUpdateWithoutShowInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 
@@ -669,6 +711,7 @@ export type EpisodeUncheckedUpdateManyWithoutShowInput = {
 	title?: Prisma.StringFieldUpdateOperationsInput | string;
 	airDate?: Prisma.StringFieldUpdateOperationsInput | string;
 	airTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+	runtime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
 	isSpecial?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 
@@ -684,6 +727,7 @@ export type EpisodeSelect<
 		title?: boolean;
 		airDate?: boolean;
 		airTime?: boolean;
+		runtime?: boolean;
 		isSpecial?: boolean;
 		show?: boolean | Prisma.ShowDefaultArgs<ExtArgs>;
 	},
@@ -702,6 +746,7 @@ export type EpisodeSelectCreateManyAndReturn<
 		title?: boolean;
 		airDate?: boolean;
 		airTime?: boolean;
+		runtime?: boolean;
 		isSpecial?: boolean;
 		show?: boolean | Prisma.ShowDefaultArgs<ExtArgs>;
 	},
@@ -720,6 +765,7 @@ export type EpisodeSelectUpdateManyAndReturn<
 		title?: boolean;
 		airDate?: boolean;
 		airTime?: boolean;
+		runtime?: boolean;
 		isSpecial?: boolean;
 		show?: boolean | Prisma.ShowDefaultArgs<ExtArgs>;
 	},
@@ -735,6 +781,7 @@ export type EpisodeSelectScalar = {
 	title?: boolean;
 	airDate?: boolean;
 	airTime?: boolean;
+	runtime?: boolean;
 	isSpecial?: boolean;
 };
 
@@ -749,6 +796,7 @@ export type EpisodeOmit<
 	| 'title'
 	| 'airDate'
 	| 'airTime'
+	| 'runtime'
 	| 'isSpecial',
 	ExtArgs['result']['episode']
 >;
@@ -785,6 +833,7 @@ export type $EpisodePayload<
 			title: string;
 			airDate: string;
 			airTime: string | null;
+			runtime: number | null;
 			isSpecial: boolean;
 		},
 		ExtArgs['result']['episode']
@@ -1354,6 +1403,7 @@ export interface EpisodeFieldRefs {
 	readonly title: Prisma.FieldRef<'Episode', 'String'>;
 	readonly airDate: Prisma.FieldRef<'Episode', 'String'>;
 	readonly airTime: Prisma.FieldRef<'Episode', 'String'>;
+	readonly runtime: Prisma.FieldRef<'Episode', 'Int'>;
 	readonly isSpecial: Prisma.FieldRef<'Episode', 'Boolean'>;
 }
 

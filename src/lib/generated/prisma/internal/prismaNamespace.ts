@@ -782,6 +782,7 @@ export const EpisodeScalarFieldEnum = {
 	title: 'title',
 	airDate: 'airDate',
 	airTime: 'airTime',
+	runtime: 'runtime',
 	isSpecial: 'isSpecial'
 } as const;
 

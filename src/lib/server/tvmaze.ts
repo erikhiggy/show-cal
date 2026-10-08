@@ -9,7 +9,11 @@ export async function searchShows(query: string) {
 export async function getShow(tvmazeId: number) {
 	const res = await fetch(`${BASE_URL}/shows/${tvmazeId}`);
 	if (!res.ok) throw new Error('TVMaze show fetch failed');
-	return res.json() as Promise<{ image?: { medium?: string } }>;
+	return res.json() as Promise<{
+		image?: { medium?: string };
+		runtime?: number | null;
+		averageRuntime?: number | null;
+	}>;
 }
 
 export async function getShowEpisodes(tvmazeId: number) {

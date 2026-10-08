@@ -12,6 +12,7 @@ export interface Event {
 	showId: string;
 	showName: string;
 	airTime: string | null;
+	runtime?: number | null;
 	season?: number;
 	number?: number;
 	imageUrl?: string | null;
