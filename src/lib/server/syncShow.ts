@@ -6,6 +6,8 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 	const [showData, episodes] = await Promise.all([getShow(tvmazeId), getShowEpisodes(tvmazeId)]);
 
 	const imageUrl = showData.image?.medium ?? null;
+	// Episodes often lack a runtime until close to air; fall back to the show's.
+	const showRuntime = showData.runtime ?? showData.averageRuntime ?? null;
 	if (imageUrl) {
 		await prisma.show.update({ where: { id: showId }, data: { imageUrl } });
 	}
@@ -26,7 +28,8 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 				season: ep.season,
 				number: ep.number,
 				airDate: ep.airdate,
-				airTime: ep.airstamp
+				airTime: ep.airstamp,
+				runtime: ep.runtime ?? showRuntime
 			},
 			create: {
 				tvmazeId: ep.id,
@@ -36,6 +39,7 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 				number: ep.number,
 				airDate: ep.airdate,
 				airTime: ep.airstamp,
+				runtime: ep.runtime ?? showRuntime,
 				isSpecial: ep.number === 0
 			}
 		});

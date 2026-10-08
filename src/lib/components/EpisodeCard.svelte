@@ -7,14 +7,24 @@
 		season?: number | null;
 		number?: number | null;
 		airTime: string | null;
+		runtime?: number | null;
 		imageUrl?: string | null;
 	}
 
-	const { showName, label, season, number, airTime, imageUrl }: EpisodeCardProps = $props();
+	const { showName, label, season, number, airTime, runtime, imageUrl }: EpisodeCardProps =
+		$props();
 
 	const formattedTime = $derived(
 		airTime ? DateTime.fromISO(airTime).toLocaleString(DateTime.TIME_SIMPLE) : null
 	);
+
+	const formattedRuntime = $derived.by(() => {
+		if (!runtime) return null;
+		const hours = Math.floor(runtime / 60);
+		const minutes = runtime % 60;
+		if (hours === 0) return `${minutes}m`;
+		return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+	});
 
 	const initials = $derived(
 		showName
@@ -54,6 +64,12 @@
 			{/if}
 			{#if formattedTime}
 				<span class="text-xs text-gray-400">{formattedTime}</span>
+			{/if}
+			{#if formattedRuntime}
+				{#if formattedTime}
+					<span class="text-xs text-gray-300" aria-hidden="true">·</span>
+				{/if}
+				<span class="text-xs text-gray-400">{formattedRuntime}</span>
 			{/if}
 		</div>
 	</div>
