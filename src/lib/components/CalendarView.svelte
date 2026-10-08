@@ -8,11 +8,10 @@
 	interface CalendarViewProps {
 		events: Event[];
 		month: string;
+		today: string;
 	}
 
-	const { events, month }: CalendarViewProps = $props();
-
-	const today = DateTime.now().toISODate()!;
+	const { events, month, today }: CalendarViewProps = $props();
 	const monthAnchor = $derived(DateTime.fromISO(month).startOf('month'));
 	const monthLabel = $derived(monthAnchor.toFormat('LLLL yyyy'));
 

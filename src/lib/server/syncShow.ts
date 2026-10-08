@@ -9,14 +9,14 @@ export async function syncShowEpisodes(showId: string, tvmazeId: number) {
 	if (imageUrl) {
 		await prisma.show.update({ where: { id: showId }, data: { imageUrl } });
 	}
-	const today = DateTime.now();
+	// The server runs in UTC, which can be a day ahead of the user. Keep a one-day
+	// buffer so an episode airing tonight (local time) isn't skipped.
+	const cutoff = DateTime.now().minus({ days: 1 }).startOf('day');
 
 	for (const ep of episodes) {
-		const airDateFormatted = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd');
-		const airDateStartOfDay = airDateFormatted.startOf('day');
-		const todayStartOfDay = today.startOf('day');
+		const airDate = DateTime.fromFormat(ep.airdate, 'yyyy-MM-dd');
 
-		if (airDateStartOfDay < todayStartOfDay) {
+		if (airDate < cutoff) {
 			continue;
 		}
 		await prisma.episode.upsert({

@@ -27,13 +27,13 @@
 	<main class="flex-1 overflow-y-auto pb-16 md:pb-0" id="main-content">
 		{#if tab === 'schedule'}
 			<div role="tabpanel" id="tabpanel-schedule" aria-labelledby="tab-schedule">
-				<ScheduleView events={data.agendaEvents} />
+				<ScheduleView events={data.agendaEvents} today={data.today} />
 			</div>
 		{/if}
 
 		{#if tab === 'calendar'}
 			<div role="tabpanel" id="tabpanel-calendar" aria-labelledby="tab-calendar" class="h-full">
-				<CalendarView events={data.monthEvents} month={data.month} />
+				<CalendarView events={data.monthEvents} month={data.month} today={data.today} />
 			</div>
 		{/if}
 

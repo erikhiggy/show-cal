@@ -18,16 +18,20 @@ export async function load({ url }) {
 	const subscribedShowIds = user.subscriptions.map((s) => s.showId);
 	const subscribedShows = user.subscriptions.map((s) => s.show);
 
-	const today = DateTime.now().toISODate();
-	const agendaEnd = DateTime.now().plus({ days: 13 }).toISODate();
+	// The server runs in UTC, so "today" must be computed in the user's timezone;
+	// otherwise tonight's episodes vanish once it's past midnight UTC.
+	let userNow = DateTime.now().setZone(user.timezone);
+	if (!userNow.isValid) userNow = DateTime.now().setZone('America/New_York');
+	const zone = userNow.zone;
+
+	const today = userNow.toISODate();
+	const agendaEnd = userNow.plus({ days: 13 }).toISODate();
 	if (!today || !agendaEnd) throw error(500, 'Invalid date range');
 
 	const monthParam = url.searchParams.get('month');
-	const parsedMonth = monthParam ? DateTime.fromISO(monthParam) : null;
+	const parsedMonth = monthParam ? DateTime.fromISO(monthParam, { zone }) : null;
 	const monthAnchor =
-		parsedMonth && parsedMonth.isValid
-			? parsedMonth.startOf('month')
-			: DateTime.now().startOf('month');
+		parsedMonth && parsedMonth.isValid ? parsedMonth.startOf('month') : userNow.startOf('month');
 
 	const monthStart = monthAnchor.toISODate();
 	const monthEnd = monthAnchor.endOf('month').toISODate();
@@ -77,6 +81,7 @@ export async function load({ url }) {
 		subscribedTvmazeIds: subscribedShows.map((s) => s.tvmazeId),
 		agendaEvents: agendaEpisodes.map(mapEpisode),
 		monthEvents: monthEpisodes.map(mapEpisode),
-		month: monthStart
+		month: monthStart,
+		today
 	};
 }
