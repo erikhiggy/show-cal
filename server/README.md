@@ -31,6 +31,16 @@ Config comes from the environment, falling back to `../.env.local` then `../.env
 | GET | `/api/cron/sync` | same |
 | GET | `/healthz` | new |
 
+## OpenAPI spec
+
+`openapi.yaml` is the contract for the React frontend (OpenAPI 3.0.3, hand-written).
+`internal/api/contract_test.go` runs every endpoint through the real handlers and
+validates each request and response against it, and fails if the spec documents
+an unrouted operation. Response schemas forbid extra properties, so **any
+response field you add in Go must be added to the spec** or `go test` fails.
+
+Generate frontend types with e.g. `npx openapi-typescript server/openapi.yaml -o web/src/api/schema.d.ts`.
+
 ## Changing SQL (sqlc)
 
 Queries live in `db/queries/queries.sql`; `internal/db/` is generated and

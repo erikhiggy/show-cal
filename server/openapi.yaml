@@ -1,0 +1,326 @@
+openapi: 3.0.3
+info:
+  title: show-cal API
+  version: 0.1.0
+  description: |
+    Backend for the show-cal TV calendar. Single hardcoded user (no auth yet),
+    except the cron endpoint, which needs a bearer token.
+
+    Contract-tested: `internal/api/contract_test.go` runs each handler and
+    validates the real responses against this file, so it cannot drift silently.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: calendar
+  - name: shows
+  - name: subscriptions
+  - name: ops
+
+paths:
+  /api/calendar:
+    get:
+      tags: [calendar]
+      operationId: getCalendar
+      summary: Subscribed shows plus agenda and month episodes
+      description: |
+        "Today" is computed in the user's timezone, not the server's. The agenda
+        window is today through today+13 days (14 days inclusive). `month`
+        selects the month window; an empty or unparseable value falls back to
+        the current month.
+      parameters:
+        - name: month
+          in: query
+          required: false
+          description: Any date in the wanted month, as `YYYY-MM-DD` or `YYYY-MM`.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}(-\d{2})?$'
+          example: '2026-12-01'
+      responses:
+        '200':
+          description: Calendar data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Calendar' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/search/shows:
+    get:
+      tags: [shows]
+      operationId: searchShows
+      summary: Search TVMaze for shows
+      description: A query shorter than 2 characters returns an empty array.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+          example: severance
+      responses:
+        '200':
+          description: Matching shows, in TVMaze relevance order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SearchResult' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+
+  /api/subscriptions:
+    post:
+      tags: [subscriptions]
+      operationId: subscribe
+      summary: Subscribe to a show and sync its upcoming episodes
+      description: |
+        Upserts the show, adds the subscription (idempotent), then syncs
+        episodes inline. If the sync fails the subscription is kept and the
+        nightly sync fills in episodes (502).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubscribeRequest' }
+      responses:
+        '200':
+          description: Subscribed and synced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+
+  /api/subscriptions/{showId}:
+    delete:
+      tags: [subscriptions]
+      operationId: unsubscribe
+      summary: Remove a subscription
+      description: Idempotent. The show and its episodes are kept.
+      parameters:
+        - $ref: '#/components/parameters/ShowId'
+      responses:
+        '200':
+          description: Unsubscribed (or was not subscribed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OkResult' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/shows/{showId}/sync:
+    post:
+      tags: [shows]
+      operationId: syncShow
+      summary: Re-sync one show's upcoming episodes from TVMaze
+      parameters:
+        - $ref: '#/components/parameters/ShowId'
+      responses:
+        '200':
+          description: Synced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncResult' }
+        '404':
+          description: No show with that id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+
+  /api/cron/sync:
+    get:
+      tags: [ops]
+      operationId: cronSync
+      summary: Sync every subscribed show (called by the scheduler)
+      description: |
+        Fails closed: if the server has no `CRON_SECRET` configured, every
+        request is rejected with 401.
+      security:
+        - cronBearer: []
+      responses:
+        '200':
+          description: Sync finished; failures are counted, not fatal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CronResult' }
+        '401':
+          description: Missing or wrong bearer token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /healthz:
+    get:
+      tags: [ops]
+      operationId: healthz
+      summary: Liveness check
+      responses:
+        '200':
+          description: Server is up
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OkResult' }
+
+components:
+  securitySchemes:
+    cronBearer:
+      type: http
+      scheme: bearer
+
+  parameters:
+    ShowId:
+      name: showId
+      in: path
+      required: true
+      description: Internal show id (`Show.id`), not the TVMaze id.
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: Invalid request body
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    InternalError:
+      description: Unexpected server error (including "no user seeded")
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UpstreamError:
+      description: TVMaze failed or was unreachable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error: { type: string }
+
+    OkResult:
+      type: object
+      additionalProperties: false
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+
+    SuccessResult:
+      type: object
+      additionalProperties: false
+      required: [success]
+      properties:
+        success: { type: boolean }
+
+    SyncResult:
+      type: object
+      additionalProperties: false
+      required: [success, episodesSynced]
+      properties:
+        success: { type: boolean }
+        episodesSynced:
+          type: integer
+          description: Episodes TVMaze reported for the show (past ones are not stored).
+
+    CronResult:
+      type: object
+      additionalProperties: false
+      required: [success, synced, failed]
+      properties:
+        success: { type: boolean }
+        synced: { type: integer }
+        failed: { type: integer }
+
+    Show:
+      type: object
+      additionalProperties: false
+      required: [id, tvmazeId, name, status, network, platform, imageUrl]
+      properties:
+        id: { type: string }
+        tvmazeId: { type: integer }
+        name: { type: string }
+        status: { type: string, example: Running }
+        network: { type: string, nullable: true }
+        platform: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+
+    Event:
+      type: object
+      description: One episode on the calendar, joined with its show's display fields.
+      additionalProperties: false
+      required:
+        [date, label, airTime, runtime, showId, showName, imageUrl, season, number, tvmazeId]
+      properties:
+        date:
+          type: string
+          description: Air date, `YYYY-MM-DD` (as stored; use this to bucket by day).
+          example: '2026-11-11'
+        label: { type: string, description: Episode title. }
+        airTime:
+          type: string
+          nullable: true
+          description: Full ISO timestamp (TVMaze `airstamp`), UTC offset included.
+          example: '2026-11-12T01:00:00+00:00'
+        runtime: { type: integer, nullable: true, description: Minutes. }
+        showId: { type: string }
+        showName: { type: string }
+        imageUrl: { type: string, nullable: true }
+        season: { type: integer }
+        number: { type: integer, description: 0 for specials. }
+        tvmazeId: { type: integer, description: TVMaze episode id. }
+
+    Calendar:
+      type: object
+      additionalProperties: false
+      required:
+        [subscribedShows, subscribedTvmazeIds, agendaEvents, monthEvents, month, today]
+      properties:
+        subscribedShows:
+          type: array
+          items: { $ref: '#/components/schemas/Show' }
+        subscribedTvmazeIds:
+          type: array
+          items: { type: integer }
+        agendaEvents:
+          type: array
+          description: Today through today+13 days, sorted by date, season, number.
+          items: { $ref: '#/components/schemas/Event' }
+        monthEvents:
+          type: array
+          description: The selected month, sorted by date, season, number.
+          items: { $ref: '#/components/schemas/Event' }
+        month:
+          type: string
+          description: First day of the selected month, `YYYY-MM-DD`.
+          example: '2026-11-01'
+        today:
+          type: string
+          description: Today in the user's timezone, `YYYY-MM-DD`.
+          example: '2026-11-09'
+
+    SearchResult:
+      type: object
+      additionalProperties: false
+      required: [tvmazeId, name, image, network, status, premiered]
+      properties:
+        tvmazeId: { type: integer }
+        name: { type: string }
+        image: { type: string, nullable: true }
+        network:
+          type: string
+          description: Network, else web channel, else `Unknown`.
+        status: { type: string }
+        premiered: { type: string, nullable: true, description: '`YYYY-MM-DD`.' }
+
+    SubscribeRequest:
+      type: object
+      required: [tvmazeId, name]
+      properties:
+        tvmazeId: { type: integer, minimum: 1 }
+        name: { type: string, minLength: 1 }
+        status: { type: string }
+        network: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
