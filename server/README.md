@@ -47,6 +47,13 @@ Config comes from the environment, falling back to `../.env.local` then `../.env
 | GET | `/api/cron/sync` | same |
 | GET | `/healthz` | new |
 
+## Deploying
+
+`Dockerfile` builds a ~12 MB distroless, non-root image (`docker build -t show-cal-api server/`).
+Config is by environment: `DATABASE_URL`, `CRON_SECRET`, `APP_ENV=production` (required for any non-local
+database), `DB_MAX_CONNS` (default 4, per instance), `PORT` (injected by Cloud Run). See
+[`docs/cutover.md`](../docs/cutover.md) for the Cloud Run + Vercel runbook.
+
 ## OpenAPI spec
 
 `openapi.yaml` is the contract for the React frontend (OpenAPI 3.0.3, hand-written).

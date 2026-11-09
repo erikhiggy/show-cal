@@ -17,8 +17,6 @@ import (
 	"time"
 	_ "time/tzdata" // user timezones must resolve even on minimal images
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/erikhiggy/show-cal/server/internal/api"
 	"github.com/erikhiggy/show-cal/server/internal/config"
 	"github.com/erikhiggy/show-cal/server/internal/store"
@@ -42,7 +40,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := store.NewPool(ctx, cfg.DatabaseURL, cfg.DBMaxConns)
 	if err != nil {
 		return err
 	}
