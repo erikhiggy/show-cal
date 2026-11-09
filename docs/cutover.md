@@ -54,20 +54,22 @@ curl -s -o /dev/null -w '%{http_code}\n' "$URL/api/calendar"   # expect 403: pri
 
 ## 2. Point a React deployment at it
 
-Create a **new** Vercel project from this repo with Root Directory `web` (framework: Vite), rather than
+Create a **new** Vercel project from this repo with **Root Directory `web`** (framework: Vite), rather than
 changing the existing `show-cal` project. The SvelteKit app then keeps working untouched until you're
-happy, and rollback is just "keep using the old project". Add a rewrite so the browser stays same-origin
-(no CORS):
+happy, and rollback is just "keep using the old project".
 
-```jsonc
-// web/vercel.json
-{ "rewrites": [
-  { "source": "/api/:path*", "destination": "https://<cloud-run-url>/api/:path*" },
-  { "source": "/((?!api/).*)", "destination": "/index.html" }
-] }
-```
+`web/vercel.ts` does the rest: it proxies `/api/*` to the Cloud Run service (so the browser stays
+same-origin, with no CORS), serves `index.html` for every other path (deep links), and opts API
+responses out of edge caching. It reads the API's origin from an environment variable so the URL isn't
+committed:
 
-Check the preview deployment end to end (schedule, calendar, search, subscribe, remove) before promoting.
+1. In the new project: **Settings -> Environment Variables**, add `API_ORIGIN` =
+   `https://<your-service>.run.app` (just the origin; no path) for **Production, Preview and Development**.
+2. Deploy. If `API_ORIGIN` is missing or isn't an `https://` URL, the build **fails** with a clear message
+   instead of shipping a broken rewrite.
+
+Check the preview deployment end to end (schedule, calendar, search, subscribe, remove) before promoting
+it. Subscribe and Remove write to the production database.
 
 ## 3. Nightly sync
 

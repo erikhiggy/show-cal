@@ -25,6 +25,12 @@ npm run gen:api
 
 Needs TypeScript 5.x: `openapi-typescript@7` doesn't work with TypeScript 7.
 
+## Deploying (Vercel)
+
+`vercel.ts` configures the deployment: `/api/*` is proxied to the Go API (Cloud Run) and everything else
+falls back to `index.html`. Set `API_ORIGIN` (e.g. `https://<service>.run.app`) in the Vercel project's
+environment variables; the build fails without it. See [`docs/cutover.md`](../docs/cutover.md).
+
 ## CI
 
 `.github/workflows/web.yml` runs `npm ci`, type-check, tests and build. It also re-runs
