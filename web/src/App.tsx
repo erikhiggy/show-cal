@@ -1,15 +1,25 @@
 import { useState } from 'react';
 import { DateTime } from 'luxon';
 import { useCalendar } from './api/hooks';
+import { useMediaQuery, DESKTOP_QUERY } from './lib/useMediaQuery';
 import { useMonthParam } from './lib/useMonthParam';
-import { BottomNav, Sidebar, type Tab } from './components/Nav';
+import { BottomNav, Sidebar, TopTabs, type Tab } from './components/Nav';
 import { CalendarView } from './components/CalendarView';
 import { ScheduleView } from './components/ScheduleView';
 import { SearchView } from './components/SearchView';
 import { ShowsView } from './components/ShowsView';
 
 export function App() {
-	const [tab, setTab] = useState<Tab>('schedule');
+	const [{ tab: selectedTab, viaKeyboard }, setNav] = useState<{ tab: Tab; viaKeyboard: boolean }>({
+		tab: 'schedule',
+		viaKeyboard: false
+	});
+	const setTab = (tab: Tab, viaKeyboard = false) => setNav({ tab, viaKeyboard });
+	const isDesktop = useMediaQuery(DESKTOP_QUERY);
+	// There is no Shows tab on desktop (the sidebar lists shows), so if the window is
+	// widened while it is selected, show Schedule instead of an empty panel. The stored
+	// choice is kept, so narrowing the window again returns to Shows.
+	const tab: Tab = isDesktop && selectedTab === 'shows' ? 'schedule' : selectedTab;
 	const [monthParam, setMonth] = useMonthParam();
 	const { data, error, isPending, isPlaceholderData, refetch } = useCalendar(monthParam);
 
@@ -47,27 +57,27 @@ export function App() {
 			/>
 		);
 	} else if (tab === 'shows') {
-		// The desktop sidebar already lists shows, so this tab is mobile-only.
-		content = (
-			<div className="h-full md:hidden">
-				<ShowsView shows={data.subscribedShows} />
-			</div>
-		);
+		content = <ShowsView shows={data.subscribedShows} />;
 	} else {
-		content = <SearchView subscribedTvmazeIds={data.subscribedTvmazeIds} />;
+		content = <SearchView subscribedTvmazeIds={data.subscribedTvmazeIds} autoFocus={!viaKeyboard} />;
 	}
 
 	return (
 		<>
 			<div className="flex h-dvh overflow-hidden bg-gray-50">
-				<Sidebar shows={data?.subscribedShows} failed={!!error} onSearchClick={() => setTab('search')} />
-				<main className="flex-1 overflow-y-auto pb-16 md:pb-0" id="main-content">
-					<div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className="h-full">
-						{content}
-					</div>
-				</main>
+				{isDesktop && (
+					<Sidebar shows={data?.subscribedShows} failed={!!error} onSearchClick={() => setTab('search')} />
+				)}
+				<div className="flex min-w-0 flex-1 flex-col">
+					{isDesktop && <TopTabs tab={tab} onTabChange={setTab} />}
+					<main className={`flex-1 overflow-y-auto ${isDesktop ? '' : 'pb-16'}`} id="main-content">
+						<div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className="h-full">
+							{content}
+						</div>
+					</main>
+				</div>
 			</div>
-			<BottomNav tab={tab} onTabChange={setTab} />
+			{!isDesktop && <BottomNav tab={tab} onTabChange={setTab} />}
 		</>
 	);
 }

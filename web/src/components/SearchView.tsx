@@ -8,7 +8,17 @@ import { useToast } from './Toast';
 const DEBOUNCE_MS = 500;
 const MIN_CHARS = 2;
 
-export function SearchView({ subscribedTvmazeIds }: { subscribedTvmazeIds: number[] }) {
+/**
+ * `autoFocus`: focus the box on open. Pass false when the tab was reached with the arrow
+ * keys, or focus would jump into the input and trap keyboard users off the tab list.
+ */
+export function SearchView({
+	subscribedTvmazeIds,
+	autoFocus = true
+}: {
+	subscribedTvmazeIds: number[];
+	autoFocus?: boolean;
+}) {
 	const toast = useToast();
 	const subscribe = useSubscribe();
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -21,7 +31,10 @@ export function SearchView({ subscribedTvmazeIds }: { subscribedTvmazeIds: numbe
 	const subscribed = useMemo(() => new Set(subscribedTvmazeIds), [subscribedTvmazeIds]);
 	const adding = subscribe.isPending ? subscribe.variables.tvmazeId : null;
 
-	useEffect(() => inputRef.current?.focus(), []);
+	useEffect(() => {
+		if (autoFocus) inputRef.current?.focus();
+		// Only on open: later prop changes must not steal focus.
+	}, []);
 
 	const tooShort = trimmed.length < MIN_CHARS;
 	// Results belong to `debounced`; while the user is still typing past it they're stale.

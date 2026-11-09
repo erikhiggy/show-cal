@@ -47,8 +47,18 @@ npm test   # Vitest: calendar math, concurrency limiter, API error handling
 an empty error body such as a proxy 502 when the backend is down. Always go through
 `unwrap()` in `src/api/unwrap.ts`, which checks `response.ok`.
 
-### Known gaps
+### Navigation
 
-- Inherited from the Svelte app: the tab bar is `md:hidden` and the desktop sidebar only
-  links to Search, so on wide screens the Calendar tab is unreachable.
-- Mobile viewport widths haven't been checked.
+Exactly one nav is rendered, chosen by `useMediaQuery(DESKTOP_QUERY)` (Tailwind's `md`, 768px):
+
+- **Phone:** bottom tab bar with Schedule, Calendar, Shows, Search.
+- **Desktop:** sidebar (shows list, Remove, Sync) plus a top tab bar with Schedule, Calendar, Search.
+  There is no Shows tab on desktop; if the window is widened while it is selected, Schedule is shown
+  (and Shows returns if it is narrowed again).
+
+Tabs follow the ARIA tabs pattern: arrow keys / Home / End move between them and only the selected
+tab is in the tab order. The Search box autofocuses when opened by click or tap, but not when reached
+with the arrow keys (it would otherwise trap keyboard users off the tab list).
+
+To check the phone layout from desktop Chrome, load the app in a 430px-wide `<iframe>`: media queries
+use the iframe's width.
