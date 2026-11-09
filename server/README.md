@@ -8,8 +8,24 @@ the Prisma migrations create; **Prisma remains the migration owner** for now.
 ```bash
 npm run db:up                  # from the repo root
 cd server && go run ./cmd/api  # listens on :8080
-go test ./...
+go test ./...                  # Postgres tests skip unless TEST_DATABASE_URL is set
 ```
+
+### Postgres integration tests
+
+`internal/store` tests the SQL against a real database. Use a scratch DB whose name
+contains `test` (the tests `TRUNCATE` every table and refuse anything else):
+
+```bash
+PG=postgresql://showcal:showcal@localhost:5432
+psql $PG/postgres -c 'create database showcal_test'
+for f in ../prisma/migrations/*/migration.sql; do psql $PG/showcal_test -v ON_ERROR_STOP=1 -q -f "$f"; done
+TEST_DATABASE_URL=$PG/showcal_test go test ./...
+```
+
+CI (`.github/workflows/go.yml`) does the same against a Postgres service container, plus
+`gofmt`, `go vet`, `-race`, and `sqlc diff`. There the tests fail rather than skip if the
+database is missing, so a misconfigured job can't go green without testing anything.
 
 Config comes from the environment, falling back to `../.env.local` then `../.env`:
 
