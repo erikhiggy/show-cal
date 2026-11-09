@@ -105,7 +105,7 @@ func TestContract(t *testing.T) {
 		{name: "cron ok", method: "GET", path: "/api/cron/sync", auth: "Bearer s3cret", secret: "s3cret", want: 200},
 		{name: "cron unauthorized", method: "GET", path: "/api/cron/sync", auth: "Bearer nope", secret: "s3cret", want: 401},
 		{name: "cron no secret configured", method: "GET", path: "/api/cron/sync", auth: "Bearer ", want: 401},
-		{name: "healthz", method: "GET", path: "/healthz", want: 200},
+		{name: "health", method: "GET", path: "/api/health", want: 200},
 	}
 
 	for _, c := range cases {

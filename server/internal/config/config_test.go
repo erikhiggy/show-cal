@@ -16,3 +16,25 @@ func TestNormalizeDatabaseURL(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadDBMaxConns(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgresql://u:p@localhost:5432/db")
+	cases := []struct {
+		env  string
+		want int32
+		err  bool
+	}{
+		{"", 4, false}, // default
+		{"10", 10, false},
+		{"0", 0, true},
+		{"-3", 0, true},
+		{"lots", 0, true},
+	}
+	for _, c := range cases {
+		t.Setenv("DB_MAX_CONNS", c.env)
+		cfg, err := Load()
+		if (err != nil) != c.err || (!c.err && cfg.DBMaxConns != c.want) {
+			t.Errorf("DB_MAX_CONNS=%q: got %d, %v; want %d (err=%v)", c.env, cfg.DBMaxConns, err, c.want, c.err)
+		}
+	}
+}

@@ -1,0 +1,9 @@
+# Keep the build context to what `go build ./cmd/api` needs.
+/db
+/sqlc.yaml
+/openapi.yaml
+/README.md
+/Dockerfile
+**/*_test.go
+.git
+.env*

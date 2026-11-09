@@ -82,3 +82,12 @@ jobs:
       - name: sqlc diff
         working-directory: server
         run: sqlc diff
+
+  # The Cloud Run image: catches a broken Dockerfile or a build that only fails with CGO off.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build --tag show-cal-api:ci server/

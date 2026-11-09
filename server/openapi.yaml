@@ -150,11 +150,13 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '500': { $ref: '#/components/responses/InternalError' }
 
-  /healthz:
+  /api/health:
     get:
       tags: [ops]
-      operationId: healthz
+      operationId: getHealth
       summary: Liveness check
+      description: |
+        Not `/healthz`: Cloud Run reserves that path at its front end and returns its own 404.
       responses:
         '200':
           description: Server is up

@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -16,6 +17,9 @@ type Config struct {
 	Port        string
 	CronSecret  string
 	Production  bool
+	// DBMaxConns caps connections per instance (env DB_MAX_CONNS, default 4). Total
+	// connections = instances x this, so keep it small on Cloud Run.
+	DBMaxConns int32
 }
 
 // Load reads .env.local then .env (first one found wins per key; real
@@ -33,6 +37,14 @@ func Load(envFiles ...string) (Config, error) {
 	}
 	if c.Port == "" {
 		c.Port = "8080"
+	}
+	c.DBMaxConns = 4
+	if v := os.Getenv("DB_MAX_CONNS"); v != "" {
+		n, err := strconv.ParseInt(v, 10, 32)
+		if err != nil || n < 1 {
+			return c, fmt.Errorf("DB_MAX_CONNS must be a positive integer, got %q", v)
+		}
+		c.DBMaxConns = int32(n)
 	}
 	if c.DatabaseURL == "" {
 		return c, errors.New("DATABASE_URL is not set")
