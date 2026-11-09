@@ -27,13 +27,22 @@ Needs TypeScript 5.x: `openapi-typescript@7` doesn't work with TypeScript 7.
 
 ## Status
 
-Ported from the Svelte app: app shell (sidebar / bottom nav), the Schedule tab, and the
-Calendar tab (month grid, day-details sheet, `?month=` in the URL). Shows and Search are
-placeholders.
+All four tabs are ported from the Svelte app: Schedule, Calendar (month grid, day sheet,
+`?month=` in the URL), Shows (list, remove, sync all) and Search (debounced TVMaze search,
+subscribe). Writes go through TanStack Query mutations that refresh every cached calendar.
 
 ```bash
-npm test   # Vitest: calendar grid math and dot logic
+npm test   # Vitest: calendar math, concurrency limiter, API error handling
 ```
 
-Known gap (inherited from the Svelte app): the tab bar is `md:hidden` and the desktop
-sidebar only links to Search, so on wide screens the Calendar tab is unreachable.
+### Gotcha: check `response.ok`, not `if (error)`
+
+`openapi-fetch` sets `error` to the raw response body, which is an empty (falsy) string for
+an empty error body such as a proxy 502 when the backend is down. Always go through
+`unwrap()` in `src/api/unwrap.ts`, which checks `response.ok`.
+
+### Known gaps
+
+- Inherited from the Svelte app: the tab bar is `md:hidden` and the desktop sidebar only
+  links to Search, so on wide screens the Calendar tab is unreachable.
+- No frontend CI yet; mobile viewport widths haven't been checked.

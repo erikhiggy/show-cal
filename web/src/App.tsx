@@ -5,15 +5,8 @@ import { useMonthParam } from './lib/useMonthParam';
 import { BottomNav, Sidebar, type Tab } from './components/Nav';
 import { CalendarView } from './components/CalendarView';
 import { ScheduleView } from './components/ScheduleView';
-
-function Placeholder({ name }: { name: string }) {
-	return (
-		<div className="flex h-full flex-col items-center justify-center px-6 py-24 text-center">
-			<p className="text-base font-semibold text-gray-900">{name}</p>
-			<p className="mt-1 text-sm text-gray-500">Not ported from the Svelte app yet.</p>
-		</div>
-	);
-}
+import { SearchView } from './components/SearchView';
+import { ShowsView } from './components/ShowsView';
 
 export function App() {
 	const [tab, setTab] = useState<Tab>('schedule');
@@ -53,14 +46,21 @@ export function App() {
 				onMonthChange={setMonth}
 			/>
 		);
+	} else if (tab === 'shows') {
+		// The desktop sidebar already lists shows, so this tab is mobile-only.
+		content = (
+			<div className="h-full md:hidden">
+				<ShowsView shows={data.subscribedShows} />
+			</div>
+		);
 	} else {
-		content = <Placeholder name={tab[0]!.toUpperCase() + tab.slice(1)} />;
+		content = <SearchView subscribedTvmazeIds={data.subscribedTvmazeIds} />;
 	}
 
 	return (
 		<>
 			<div className="flex h-dvh overflow-hidden bg-gray-50">
-				<Sidebar shows={data?.subscribedShows ?? []} onSearchClick={() => setTab('search')} />
+				<Sidebar shows={data?.subscribedShows} failed={!!error} onSearchClick={() => setTab('search')} />
 				<main className="flex-1 overflow-y-auto pb-16 md:pb-0" id="main-content">
 					<div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className="h-full">
 						{content}

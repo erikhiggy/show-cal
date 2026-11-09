@@ -17,3 +17,10 @@
 @theme {
 	--color-secondary-500: #0ea5e9;
 }
+
+@layer base {
+	/* disable chrome's built-in clear button on search inputs */
+	input[type='search']::-webkit-search-cancel-button {
+		display: none;
+	}
+}

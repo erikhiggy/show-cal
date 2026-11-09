@@ -1,4 +1,5 @@
 import type { Show } from '../api/client';
+import { ShowsView } from './ShowsView';
 
 export type Tab = 'schedule' | 'calendar' | 'shows' | 'search';
 
@@ -37,7 +38,15 @@ export function BottomNav({ tab, onTabChange }: { tab: Tab; onTabChange: (t: Tab
 	);
 }
 
-export function Sidebar({ shows, onSearchClick }: { shows: Show[]; onSearchClick: () => void }) {
+export function Sidebar({
+	shows,
+	failed,
+	onSearchClick
+}: {
+	shows: Show[] | undefined;
+	failed: boolean;
+	onSearchClick: () => void;
+}) {
 	return (
 		<aside className="hidden w-72 shrink-0 flex-col border-r border-gray-200 bg-white md:flex">
 			<div className="flex h-14 items-center justify-between border-b border-gray-200 px-4">
@@ -50,14 +59,9 @@ export function Sidebar({ shows, onSearchClick }: { shows: Show[]; onSearchClick
 					Search
 				</button>
 			</div>
-			<ul className="flex-1 divide-y divide-gray-100 overflow-y-auto">
-				{shows.map((s) => (
-					<li key={s.id} className="px-4 py-3">
-						<p className="truncate text-sm font-medium text-gray-900">{s.name}</p>
-						<p className="text-xs text-gray-400">{s.network ?? s.platform ?? s.status}</p>
-					</li>
-				))}
-			</ul>
+			<div className="flex-1 overflow-y-auto">
+				<ShowsView shows={shows} failed={failed} />
+			</div>
 		</aside>
 	);
 }

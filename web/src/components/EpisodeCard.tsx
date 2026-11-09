@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { Event } from '../api/client';
+import { ShowThumb } from './ShowThumb';
 
 function formatRuntime(runtime: number | null): string | null {
 	if (!runtime) return null;
@@ -16,24 +17,10 @@ export function EpisodeCard({ event }: { event: Event }) {
 	// the viewer's timezone.
 	const time = airTime ? DateTime.fromISO(airTime).toLocaleString(DateTime.TIME_SIMPLE) : null;
 	const duration = formatRuntime(runtime);
-	const initials = showName
-		.split(' ')
-		.slice(0, 2)
-		.map((w) => w[0])
-		.join('')
-		.toUpperCase();
 
 	return (
 		<div className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-100">
-			<div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gray-100">
-				{imageUrl ? (
-					<img src={imageUrl} alt={showName} className="h-full w-full object-cover" />
-				) : (
-					<div className="flex h-full w-full items-center justify-center bg-primary-100 text-sm font-bold text-primary-700">
-						{initials}
-					</div>
-				)}
-			</div>
+			<ShowThumb name={showName} imageUrl={imageUrl} className="h-14 w-14" />
 
 			<div className="min-w-0 flex-1">
 				<p className="truncate text-sm font-semibold text-gray-900">{showName}</p>

@@ -7,3 +7,4 @@ export const api = createClient<paths>({ baseUrl: '' });
 export type Event = components['schemas']['Event'];
 export type Show = components['schemas']['Show'];
 export type Calendar = components['schemas']['Calendar'];
+export type SearchResult = components['schemas']['SearchResult'];
