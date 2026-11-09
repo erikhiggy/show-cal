@@ -1,0 +1,84 @@
+name: Go
+
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'prisma/migrations/**' # sqlc and the integration tests read the Prisma schema
+      - '.github/workflows/go.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'prisma/migrations/**' # sqlc and the integration tests read the Prisma schema
+      - '.github/workflows/go.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16 # same major as docker-compose.yml
+        env:
+          POSTGRES_USER: showcal
+          POSTGRES_PASSWORD: showcal
+          POSTGRES_DB: showcal_test # the store tests refuse DB names without "test"
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U showcal -d showcal_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      TEST_DATABASE_URL: postgresql://showcal:showcal@localhost:5432/showcal_test
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      # Prisma owns the schema. Apply its migrations in order, as `prisma migrate deploy` would.
+      - name: Apply Prisma migrations
+        run: |
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends postgresql-client; }
+          for f in prisma/migrations/*/migration.sql; do
+            echo "applying $f"
+            psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: gofmt
+        working-directory: server
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then echo "Not gofmt'd:"; echo "$unformatted"; exit 1; fi
+
+      - name: go vet
+        working-directory: server
+        run: go vet ./...
+
+      # Includes the OpenAPI contract tests and the Postgres integration tests.
+      - name: go test
+        working-directory: server
+        run: go test -race -count=1 ./...
+
+      # Fails if the generated code in internal/db is stale.
+      - uses: sqlc-dev/setup-sqlc@v5
+        with:
+          sqlc-version: '1.31.1'
+
+      - name: sqlc diff
+        working-directory: server
+        run: sqlc diff

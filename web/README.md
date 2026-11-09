@@ -25,6 +25,12 @@ npm run gen:api
 
 Needs TypeScript 5.x: `openapi-typescript@7` doesn't work with TypeScript 7.
 
+## CI
+
+`.github/workflows/web.yml` runs `npm ci`, type-check, tests and build. It also re-runs
+`npm run gen:api` and fails if `src/api/schema.d.ts` differs from what's committed, so the
+types can't drift from `server/openapi.yaml`.
+
 ## Status
 
 All four tabs are ported from the Svelte app: Schedule, Calendar (month grid, day sheet,
@@ -45,4 +51,4 @@ an empty error body such as a proxy 502 when the backend is down. Always go thro
 
 - Inherited from the Svelte app: the tab bar is `md:hidden` and the desktop sidebar only
   links to Search, so on wide screens the Calendar tab is unreachable.
-- No frontend CI yet; mobile viewport widths haven't been checked.
+- Mobile viewport widths haven't been checked.
