@@ -1,0 +1,23 @@
+version: "2"
+sql:
+  - engine: postgresql
+    # Prisma owns the schema. sqlc doesn't recurse into Prisma's per-migration
+    # folders, so list them in order. ADD NEW PRISMA MIGRATIONS HERE.
+    schema:
+      - ../prisma/migrations/20260109170523_init/migration.sql
+      - ../prisma/migrations/20261008000000_add_episode_runtime/migration.sql
+    queries: db/queries
+    gen:
+      go:
+        package: db
+        out: internal/db
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
+        overrides:
+          - db_type: "pg_catalog.int4"
+            go_type: "int"
+          - db_type: "pg_catalog.int4"
+            nullable: true
+            go_type:
+              type: "int"
+              pointer: true

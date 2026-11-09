@@ -31,10 +31,26 @@ Config comes from the environment, falling back to `../.env.local` then `../.env
 | GET | `/api/cron/sync` | same |
 | GET | `/healthz` | new |
 
+## Changing SQL (sqlc)
+
+Queries live in `db/queries/queries.sql`; `internal/db/` is generated and
+committed. Install once with `brew install sqlc`, then:
+
+```bash
+sqlc generate   # after editing queries or adding a Prisma migration
+sqlc vet        # type-check the SQL against the schema
+sqlc diff       # fails if internal/db is stale (good CI check)
+```
+
+sqlc reads the schema from Prisma's migration files. It doesn't recurse into
+Prisma's per-migration folders, so **add each new migration to `schema:` in
+`sqlc.yaml`**, otherwise queries on new columns fail to generate.
+
 ## Layout
 
 - `internal/cal` – date windows; "today" is computed in the user's timezone
-- `internal/store` – pgx queries (quoted PascalCase tables, camelCase columns)
+- `internal/db` – sqlc-generated query code (do not edit)
+- `internal/store` – thin wrapper over `internal/db`; the type the API layer sees
 - `internal/syncer` – TVMaze to DB sync with bounded concurrency
 - `internal/tvmaze` – API client
 - `internal/api` – handlers; depend on small interfaces so tests need no DB
