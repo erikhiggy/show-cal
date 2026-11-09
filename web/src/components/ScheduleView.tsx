@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { DateTime } from 'luxon';
 import type { Event } from '../api/client';
+import { byAirTime, groupByDate } from '../lib/events';
 import { DateStrip } from './DateStrip';
 import { EpisodeCard } from './EpisodeCard';
 
@@ -9,24 +10,13 @@ interface Props {
 	today: string;
 }
 
-// Episodes without an air time sort last.
-function byAirTime(a: Event, b: Event) {
-	if (!a.airTime) return 1;
-	if (!b.airTime) return -1;
-	return a.airTime.localeCompare(b.airTime);
-}
-
 export function ScheduleView({ events, today }: Props) {
 	const days = useMemo(
 		() => Array.from({ length: 14 }, (_, i) => DateTime.fromISO(today).plus({ days: i }).toISODate()!),
 		[today]
 	);
 
-	const grouped = useMemo(() => {
-		const map = new Map<string, Event[]>();
-		for (const e of events) map.set(e.date, [...(map.get(e.date) ?? []), e]);
-		return map;
-	}, [events]);
+	const grouped = useMemo(() => groupByDate(events), [events]);
 
 	const datesWithEpisodes = useMemo(() => new Set(events.map((e) => e.date)), [events]);
 

@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { DateTime } from 'luxon';
 import { useCalendar } from './api/hooks';
+import { useMonthParam } from './lib/useMonthParam';
 import { BottomNav, Sidebar, type Tab } from './components/Nav';
+import { CalendarView } from './components/CalendarView';
 import { ScheduleView } from './components/ScheduleView';
 
 function Placeholder({ name }: { name: string }) {
@@ -14,7 +17,8 @@ function Placeholder({ name }: { name: string }) {
 
 export function App() {
 	const [tab, setTab] = useState<Tab>('schedule');
-	const { data, error, isPending, refetch } = useCalendar();
+	const [monthParam, setMonth] = useMonthParam();
+	const { data, error, isPending, isPlaceholderData, refetch } = useCalendar(monthParam);
 
 	let content;
 	if (isPending) {
@@ -35,6 +39,20 @@ export function App() {
 		);
 	} else if (tab === 'schedule') {
 		content = <ScheduleView events={data.agendaEvents} today={data.today} />;
+	} else if (tab === 'calendar') {
+		// Anchor on the requested month (falling back to the server's current one),
+		// and only show events once they belong to that month.
+		const month = monthParam ?? data.month;
+		const matches = !isPlaceholderData && DateTime.fromISO(data.month).hasSame(DateTime.fromISO(month), 'month');
+		content = (
+			<CalendarView
+				month={month}
+				events={matches ? data.monthEvents : []}
+				loading={!matches}
+				today={data.today}
+				onMonthChange={setMonth}
+			/>
+		);
 	} else {
 		content = <Placeholder name={tab[0]!.toUpperCase() + tab.slice(1)} />;
 	}

@@ -13,3 +13,7 @@
 	--color-primary-800: #cc4522;
 	--color-primary-900: #a5371b;
 }
+
+@theme {
+	--color-secondary-500: #0ea5e9;
+}

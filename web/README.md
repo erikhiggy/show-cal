@@ -27,5 +27,13 @@ Needs TypeScript 5.x: `openapi-typescript@7` doesn't work with TypeScript 7.
 
 ## Status
 
-Ported from the Svelte app: app shell (sidebar / bottom nav) and the Schedule tab.
-Calendar, Shows and Search are placeholders.
+Ported from the Svelte app: app shell (sidebar / bottom nav), the Schedule tab, and the
+Calendar tab (month grid, day-details sheet, `?month=` in the URL). Shows and Search are
+placeholders.
+
+```bash
+npm test   # Vitest: calendar grid math and dot logic
+```
+
+Known gap (inherited from the Svelte app): the tab bar is `md:hidden` and the desktop
+sidebar only links to Search, so on wide screens the Calendar tab is unreachable.
