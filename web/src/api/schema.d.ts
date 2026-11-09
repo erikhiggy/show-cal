@@ -127,15 +127,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/healthz": {
+    "/api/health": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Liveness check */
-        get: operations["healthz"];
+        /**
+         * Liveness check
+         * @description Not `/healthz`: Cloud Run reserves that path at its front end and returns its own 404.
+         */
+        get: operations["getHealth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -443,7 +446,7 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
-    healthz: {
+    getHealth: {
         parameters: {
             query?: never;
             header?: never;

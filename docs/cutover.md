@@ -46,8 +46,10 @@ Verify (read-only):
 
 ```bash
 URL=$(gcloud run services describe show-cal-api --region "$REGION" --format 'value(status.url)')
-curl -s "$URL/healthz"; curl -s "$URL/api/calendar" | head -c 300
-curl -s -o /dev/null -w '%{http_code}\n' "$URL/api/cron/sync"   # expect 401 without the token
+TOK=$(gcloud auth print-identity-token)   # the service is private until you open it up
+curl -s -H "Authorization: Bearer $TOK" "$URL/api/health"
+curl -s -H "Authorization: Bearer $TOK" "$URL/api/calendar" | head -c 300
+curl -s -o /dev/null -w '%{http_code}\n' "$URL/api/calendar"   # expect 403: private without a token
 ```
 
 ## 2. Point a React deployment at it

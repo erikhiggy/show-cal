@@ -45,7 +45,7 @@ Config comes from the environment, falling back to `../.env.local` then `../.env
 | DELETE | `/api/subscriptions/{showId}` | `POST /api/unsubscribe` |
 | POST | `/api/shows/{showId}/sync` | `POST /api/sync/show` |
 | GET | `/api/cron/sync` | same |
-| GET | `/healthz` | new |
+| GET | `/api/health` | new (`/healthz` is reserved by Cloud Run) |
 
 ## Deploying
 

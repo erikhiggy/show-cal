@@ -51,7 +51,8 @@ func New(st Store, sy Syncer, se Searcher, cronSecret string) *Server {
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+	// Not /healthz: Cloud Run's front end reserves that path and answers 404 itself.
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("GET /api/calendar", s.calendar)
