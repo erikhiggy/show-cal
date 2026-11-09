@@ -73,9 +73,32 @@ it. Subscribe and Remove write to the production database.
 
 ## 3. Nightly sync
 
-Vercel's cron only exists on the old project. Replace it with a scheduled GitHub Action that calls
-`GET $URL/api/cron/sync` with `Authorization: Bearer <CRON_SECRET>`. Needs two repo secrets:
-`API_URL` and `CRON_SECRET` (the same value stored in Secret Manager).
+`.github/workflows/sync.yml` calls `GET $API_URL/api/cron/sync` every night at 06:23 UTC
+(01:23 US Eastern) with `Authorization: Bearer <CRON_SECRET>`, and can be run by hand
+(Actions tab -> Nightly sync -> Run workflow). It retries transient errors, and **fails the run**
+if the API reports any show that didn't sync (the endpoint answers 200 either way), so GitHub emails
+you instead of the sync quietly rotting.
+
+It needs two repository secrets. Run these yourself; the first pipes the token from Secret Manager
+into GitHub without printing or saving it:
+
+```bash
+gcloud secrets versions access latest --secret=show-cal-cron-secret | gh secret set CRON_SECRET --repo <owner>/<repo>
+gh secret set API_URL --repo <owner>/<repo> --body "https://<your-service>.run.app"
+```
+
+Then trigger a run and watch it: `gh workflow run sync.yml && gh run watch`. The first real run syncs
+every subscribed show, which writes to the production database (upserts only; it's what the nightly job does).
+
+Things to know:
+
+- GitHub can delay scheduled runs by a while, and **disables scheduled workflows in a repo with no activity
+  for 60 days**. If syncs stop, check the Actions tab and re-enable the workflow.
+- The Cloud Run service has a 60 s request timeout and syncs inside the request. 38 shows at 3 at a time
+  should take seconds; if it ever approaches the limit the unsynced shows are reported as failed and the run
+  goes red. Raise it with `gcloud run services update show-cal-api --timeout 300 --region <region>`.
+- The old Vercel cron (`vercel.json` at the repo root, on the old project) can stay until that project is retired.
+  Its route needed a `CRON_SECRET` that was never set, so it has probably been returning 401.
 
 ## 4. Things that change
 

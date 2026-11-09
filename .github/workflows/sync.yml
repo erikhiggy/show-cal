@@ -1,0 +1,66 @@
+name: Nightly sync
+
+# Calls the Go API's cron endpoint so every subscribed show's upcoming episodes are
+# refreshed from TVMaze. Replaces the old Vercel cron (which needed a CRON_SECRET that was
+# never set). Needs two repository secrets: API_URL (the Cloud Run service URL) and
+# CRON_SECRET (the same value as the show-cal-cron-secret secret in Google Secret Manager).
+# See docs/cutover.md.
+
+on:
+  schedule:
+    # 06:23 UTC (01:23 US Eastern), the old cron's hour. Off the hour on purpose: GitHub
+    # delays and sometimes drops scheduled runs at the top of the hour.
+    - cron: '23 6 * * *'
+  workflow_dispatch: # run it by hand: Actions tab -> Nightly sync -> Run workflow
+
+# Nothing here touches the repo, so the job token needs no permissions at all.
+permissions: {}
+
+concurrency:
+  group: nightly-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Sync all subscribed shows
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${API_URL:-}" ] || [ -z "${CRON_SECRET:-}" ]; then
+            echo "::error::Set the API_URL and CRON_SECRET repository secrets (see docs/cutover.md)."
+            exit 1
+          fi
+          case "$API_URL" in
+            https://*) ;;
+            *) echo "::error::API_URL must start with https://"; exit 1 ;;
+          esac
+
+          # --retry covers transient failures (timeouts, 429/5xx), e.g. a cold start while Neon wakes.
+          # --max-time is longer than the service's own request timeout, so Cloud Run is the limiter.
+          response="$(curl --silent --show-error --fail-with-body \
+            --max-time 120 --retry 3 --retry-delay 15 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${API_URL%/}/api/cron/sync")"
+          echo "$response"
+
+          # After a retried transient error, curl's output holds the failed attempt's body too,
+          # so take the last JSON document (-s slurps them all into an array).
+          synced="$(jq -rs 'last | .synced' <<<"$response")"
+          failed="$(jq -rs 'last | .failed' <<<"$response")"
+          case "$synced$failed" in
+            *[!0-9]* | "") echo "::error::Unexpected response from the API (no synced/failed counts)."; exit 1 ;;
+          esac
+          echo "Synced ${synced} show(s), ${failed} failed."
+
+          # The endpoint answers 200 even when some shows fail, so check the counts.
+          if [ "$failed" != "0" ]; then
+            echo "::error::${failed} show(s) failed to sync (see the Cloud Run logs)."
+            exit 1
+          fi
