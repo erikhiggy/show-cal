@@ -1,8 +1,4 @@
-generator client {
-  provider = "prisma-client"
-  output   = "../src/lib/generated/prisma" 
-}
-
+// Prisma is used only for migrations: the Go API (server/) queries these tables via sqlc.
 datasource db {
   provider = "postgresql"
 }
