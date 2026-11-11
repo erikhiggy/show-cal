@@ -97,14 +97,14 @@ Things to know:
 - The Cloud Run service has a 60 s request timeout and syncs inside the request. 38 shows at 3 at a time
   should take seconds; if it ever approaches the limit the unsynced shows are reported as failed and the run
   goes red. Raise it with `gcloud run services update show-cal-api --timeout 300 --region <region>`.
-- The old Vercel cron (`vercel.json` at the repo root, on the old project) can stay until that project is retired.
-  Its route needed a `CRON_SECRET` that was never set, so it has probably been returning 401.
+- The old Vercel cron (the root `vercel.json` on the old project) is gone with the SvelteKit app. Its route
+  needed a `CRON_SECRET` that was never set, so it had probably been returning 401 anyway.
 
 ## 4. Things that change
 
 - **Schema migrations no longer run on deploy.** The old project's `vercel-build` ran `prisma migrate deploy`.
-  The new setup doesn't, so migrations need their own step (a CI job on `main`, or run it by hand) *before*
-  deploying code that needs them. Prisma stays the schema owner; `sqlc.yaml` lists the migration files.
+  The new setup doesn't, so migrations need their own step (a CI job on `main`, or run `npm run db:deploy` from
+  the repo root with `DATABASE_URL` set to the unpooled Neon URL) *before* deploying code that needs them. Prisma stays the schema owner; `sqlc.yaml` lists the migration files.
 - **The API has no authentication** (single hardcoded user), and Cloud Run is public, so anyone with the URL
   can subscribe, unsubscribe or trigger syncs. The cron endpoint is the only protected route. Treat it like the
   current app, or add auth before sharing the URL.
@@ -115,3 +115,14 @@ Things to know:
 
 Nothing is destroyed until you retire the old project: route traffic back to it (or promote its last
 deployment) and delete the Cloud Run service if needed. Both apps use the same database and schema.
+
+## 6. Retire the SvelteKit app
+
+The SvelteKit source has been removed from the repo (it's in git history). The repo root now holds only the
+Prisma migration tooling (`package.json`, `prisma.config.ts`, `prisma/`), so the old Vercel project can no
+longer build: its next deployment fails and its last good deployment keeps serving. To finish:
+
+- [ ] Move the production domain to the new (`web/`) Vercel project, if it's still on the old one.
+- [ ] Delete the old `show-cal` Vercel project (or disconnect its Git integration). Keep the Neon database:
+  the Go API uses it. If the Neon integration is attached to the old project, connect it to the new one
+  (or keep using the connection string in Secret Manager) before deleting.

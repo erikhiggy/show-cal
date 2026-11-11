@@ -1,6 +1,6 @@
 # show-cal Go API
 
-Go port of the SvelteKit backend. It reads and writes the same Postgres tables
+Go API for show-cal (it replaced the original SvelteKit backend). It reads and writes the Postgres tables
 the Prisma migrations create; **Prisma remains the migration owner** for now.
 
 ## Run

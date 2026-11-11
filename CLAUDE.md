@@ -4,65 +4,61 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This App Does
 
-**show-cal** is a TV show calendar app. Users subscribe to shows (sourced from the TVMaze API), and the app displays upcoming episodes in either an Agenda view (next 14 days) or a Month calendar view. There is currently a single hardcoded user (no auth).
+**show-cal** is a TV show calendar app. Users subscribe to shows (sourced from the TVMaze API), and the app displays upcoming episodes in a Schedule view or a Month calendar view. There is currently a single hardcoded user (no auth).
+
+## Layout
+
+| Path       | What                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `server/`  | Go API (Cloud Run). See `server/README.md`.                                           |
+| `web/`     | React + TypeScript frontend (Vite, Tailwind 4, TanStack Query; Vercel). See `web/README.md`. |
+| `prisma/`  | Postgres schema and migrations. Prisma is used **only** for migrations now.            |
+| `docs/`    | `cutover.md`: the Cloud Run + Vercel deployment runbook.                               |
+
+The original SvelteKit app has been retired; its history is in git.
 
 ## Commands
 
 ```bash
-# Development
-npm run dev
-
-# Type checking
-npm run check
-
-# Lint + format check
-npm run lint
-
-# Format
-npm run format
-
-# Database (requires Docker)
+# Database (root; requires Docker for db:up)
+npm install
 npm run db:up          # start Postgres container
 npm run db:down        # stop container
 npm run db:reset       # destroy volume and restart
-npm run db:migrate     # run Prisma migrations (dev)
-npm run db:seed        # seed the single user
+npm run db:migrate     # create/apply Prisma migrations (dev)
+npm run db:deploy      # apply pending migrations (prod/CI)
+npm run db:seed        # seed the single user (prisma/seed.sql)
 npm run db:studio      # open Prisma Studio
 
-# Production build (also runs prisma generate + migrate deploy)
-npm run vercel-build
+# API
+cd server && go run ./cmd/api   # :8080
+cd server && go test ./...
+
+# Frontend
+cd web && npm install && npm run dev   # proxies /api to :8080
+cd web && npm run check && npm test
+cd web && npm run gen:api              # after any change to server/openapi.yaml
 ```
 
 ## Environment
 
-Requires a `.env` or `.env.local` with:
+Requires a `.env` or `.env.local` at the repo root (read by both Prisma and the Go API) with:
 
 ```
 DATABASE_URL=postgresql://showcal:showcal@localhost:5432/showcal_dev
 ```
 
-The DB client (`src/lib/server/db.ts`) will refuse to start if `DATABASE_URL` is not set, and in non-production it rejects any non-localhost URL as a safety guardrail.
+The Go API refuses to start without `DATABASE_URL`, and rejects non-local hosts unless `APP_ENV=production`.
 
-## Architecture
+## Schema changes
 
-**Framework:** SvelteKit 2 with Svelte 5 (runes syntax — `$state`, `$derived`, `$props`). Tailwind CSS 4 + Flowbite Svelte for UI components.
+Prisma owns the schema; the Go API queries it through sqlc. To change it:
 
-**Database:** PostgreSQL via Prisma ORM. The Prisma client is generated into `src/lib/generated/prisma/` (not the default `node_modules` location). Always import from `$lib/generated/prisma/client`, not from `@prisma/client`.
+1. Edit `prisma/schema.prisma`, then `npm run db:migrate` to create the migration.
+2. Add the new migration file to `schema:` in `server/sqlc.yaml`, then `sqlc generate` in `server/`.
+3. Update `server/openapi.yaml` if responses change, then `npm run gen:api` in `web/`.
 
-**Data flow:**
-
-- `src/routes/+page.server.ts` — single load function that fetches the user's subscribed shows plus two episode sets: `monthEvents` (current month) and `agendaEvents` (next 14 days). The `?month=YYYY-MM-DD` query param controls the active month.
-- `src/routes/+page.svelte` — top-level page; toggles between `<AgendaList>` and `<CalendarGrid>` views.
-- API routes handle subscribe/unsubscribe/sync as POST endpoints under `src/routes/api/`.
-
-**TVMaze integration** (`src/lib/server/tvmaze.ts`):
-
-- `searchShows(query)` — used by the ShowSearch component
-- `getShowEpisodes(tvmazeId)` — used by `syncShowEpisodes`
-
-**Episode sync** (`src/lib/server/syncShow.ts`): `syncShowEpisodes(showId, tvmazeId)` fetches all episodes from TVMaze and upserts only future episodes (skips anything before today).
-
-**Single-user MVP:** All queries use `prisma.user.findFirst()` — there is no session or auth layer. The seed creates a user with id `'linds'`.
+Migrations do not run on deploy; run `npm run db:deploy` against production before deploying code that needs them.
 
 ## Key Data Models
 
@@ -73,3 +69,4 @@ User → Subscription → Show → Episode
 - `Episode.airDate` is stored as a `String` (`YYYY-MM-DD`), not a `DateTime`.
 - `Episode.airTime` stores the full ISO timestamp (`airstamp` from TVMaze).
 - `Show.tvmazeId` is the external identifier used for all TVMaze API calls.
+- The seed creates a user with id `'linds'`.
